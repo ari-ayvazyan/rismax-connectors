@@ -25,7 +25,7 @@
         {
           "description": "Legal principles on a topic: search Rechtssätze of the Austrian Supreme Court (OGH) and cite them with document numbers",
           "prompt": "Find Austrian Supreme Court (OGH) legal principles on reducing the rent because of mould in the flat. Cite them with their RIS document numbers.",
-          "tools_triggered": "anleitung, search, doc",
+          "tools_triggered": "search, doc",
           "expected_behavior": "Lists several OGH Rechtssätze (RS numbers) on rent reduction (Mietzinsminderung, § 1096 ABGB) for mould, each with its citation, RIS document number and links to rismax.at/d/... and the official RIS; quotes are taken from the documents read."
         },
         {
