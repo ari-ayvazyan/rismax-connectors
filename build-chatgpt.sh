@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Builds the ChatGPT/Codex plugin from the Claude plugin, so every shared text and file exists once in this repo:
+#   claude/                      name, version, description, author, links, keywords, skill, logo, MCP server URL,
+#                                and in claude/README.md the store texts (<!-- store:de --> and <!-- store:en -->)
+#   chatgpt/openai.json          only what ChatGPT has and Claude does not: short description, capabilities, prompts,
+#                                category, colour, review test cases, release notes, German subtitle
+#   chatgpt/assets/icon.png      the composer icon
+# Output: <out> (default dist/chatgpt) with plugin.json, .codex-plugin/plugin.json, mcp.json, .mcp.json, skills/,
+# assets/; zip its contents for the OpenAI plugin dashboard. Needs bash and jq.
+set -euo pipefail
+cd "$(dirname "$0")"
+out=${1:-dist/chatgpt}
+c=claude/.claude-plugin/plugin.json
+o=chatgpt/openai.json
+
+# a store paragraph of claude/README.md: the lines between <!-- store:X ... --> and <!-- /store:X -->, joined
+store() {
+  local t
+  t=$(tr -d '\r' < claude/README.md | awk -v s="<!-- store:$1" -v e="<!-- /store:$1 -->" \
+    'index($0, e) == 1 {p = 0} p {printf "%s%s", sep, $0; sep = " "} index($0, s) == 1 {p = 1}')
+  [ -n "$t" ] || { echo "claude/README.md: no <!-- store:$1 --> paragraph" >&2; exit 1; }
+  printf '%s' "$t"
+}
+de=$(store de)
+en=$(store en)
+url=$(jq -r '.mcpServers.rismax.url' claude/.mcp.json)
+
+rm -rf "$out"
+mkdir -p "$out/.codex-plugin" "$out/assets"
+cp -r claude/skills "$out/"
+cp claude/assets/logo.png chatgpt/assets/icon.png "$out/assets/"
+
+# the extension with the parts taken from the Claude plugin
+ext=$(jq --slurpfile c "$c" --arg de "$de" --arg en "$en" '
+  ($c[0]) as $c
+  | .interface = ({displayName: $c.displayName, shortDescription: .interface.shortDescription, longDescription: $en,
+      developerName: $c.author.name, category: .interface.category, capabilities: .interface.capabilities,
+      websiteURL: $c.homepage, supportURL: $c.supportUrl, privacyPolicyURL: $c.privacyPolicyUrl,
+      termsOfServiceURL: $c.termsOfServiceUrl} + (.interface | del(.shortDescription, .category, .capabilities)))
+  | .publication.translations["de-DE"].description = $de' "$o")
+common='{name, version, description, author, homepage, keywords}'
+
+jq --argjson ext "$ext" "{\"\$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"} + $common
+  + {extensions: {\"com.openai\": \$ext}}" "$c" > "$out/plugin.json"
+jq --argjson ext "$ext" "$common + {skills: \"./skills/\", mcpServers: \"./.mcp.json\", interface: \$ext.interface,
+  extensions: {\"com.openai\": (\$ext | del(.interface))}}" "$c" > "$out/.codex-plugin/plugin.json"
+
+auth='{"com.openai": {"auth": {"type": "oauth", "client": {"mode": "dcr"}}}}'
+jq -n --arg u "$url" --argjson a "$auth" '{mcpServers: {rismax: {url: $u, extensions: $a}}}' > "$out/.mcp.json"
+jq -n --arg u "$url" --argjson a "$auth" '{"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  mcpServers: {rismax: {type: "streamable-http", url: $u, extensions: $a}}}' > "$out/mcp.json"
+
+echo "$out: ChatGPT plugin $(jq -r .version "$out/plugin.json")"

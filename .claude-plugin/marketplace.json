@@ -8,8 +8,7 @@
   "plugins": [
     {
       "name": "rismax",
-      "source": "./claude",
-      "description": "Österreichisches Recht mit Quellen über RISmax: Gesetze in jeder Fassung, Rechtsprechung, EU-Recht, Zitiernetz und Statistiken."
+      "source": "./claude"
     }
   ]
 }

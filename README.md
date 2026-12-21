@@ -1,69 +1,38 @@
 # RISmax Connectors
 
-Plugins, die KI-Assistenten mit [RISmax](https://rismax.at) verbinden: Recherche im österreichischen Recht mit
-Quellen aus den offenen Daten des RIS und von EUR-Lex.
+Plugins, die KI-Assistenten mit [RISmax](https://rismax.at) verbinden. Was RISmax kann, wie man das Plugin
+installiert und welche Daten es sendet, steht in [`claude/README.md`](claude/README.md).
 
-- Bundes- und Landesrecht in der Fassung zu jedem Stichtag, wortgenauer Fassungsvergleich
-- Entscheidungen und Rechtssätze von VfGH, VwGH, OGH/Justiz, BVwG, LVwG und weiteren Gerichten
-- EU-Verordnungen und -Richtlinien, AEUV/EUV/Grundrechtecharta, EuGH und EuG
-- Geschäftszahlen und RS-Nummern auflösen, Zitiernetz (Folgejudikatur, meistzitierte Judikatur zu einer Norm)
-- Zählungen nach Jahr, Gericht und Ausgang
+## Aufbau
 
-Jedes Ergebnis trägt die Dokumentnummer und verlinkt die amtliche Fassung. Keine Rechtsberatung.
+Jeder gemeinsame Text und jede gemeinsame Datei steht nur einmal im Repo, in `claude/`. Das ChatGPT-Plugin wird
+daraus gebaut, damit keines der beiden mit veraltetem Inhalt ausgeliefert wird.
 
-Beide Plugins verbinden den MCP-Server `https://rismax.at/mcp`. Die Anmeldung läuft über OAuth (E-Mail-Adresse
-bestätigen, kostenlos); im Repo steht kein Schlüssel.
-
-## Inhalt
-
-| Ordner | Plugin |
+| Pfad | Inhalt |
 | --- | --- |
-| [`claude/`](claude) | Claude Code (`.claude-plugin/plugin.json`, `.mcp.json`, Skill `rismax-recherche`) |
-| [`chatgpt/`](chatgpt) | ChatGPT / Codex (`plugin.json`, `.codex-plugin/plugin.json`, `mcp.json`, `.mcp.json`, Skill) |
+| [`claude/`](claude) | das Claude-Code-Plugin und die Quelle für beide: Name, Version, Beschreibung, Autor, Links, Keywords (`.claude-plugin/plugin.json`), MCP-Server (`.mcp.json`), Skill, Logo; in `README.md` die Store-Texte (Absätze `<!-- store:de -->` und `<!-- store:en -->`) |
+| [`chatgpt/`](chatgpt) | nur, was es ausschließlich bei ChatGPT gibt: `openai.json` (Kurzbeschreibung, Fähigkeiten, Beispiel-Prompts, Kategorie, Farbe, Testfälle für die Prüfung, Release Notes, deutscher Untertitel) und `assets/icon.png` |
+| [`build-chatgpt.sh`](build-chatgpt.sh) | baut aus beiden das ChatGPT/Codex-Plugin nach `dist/chatgpt` |
 | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | Claude-Code-Marketplace mit dem Plugin aus `claude/` |
 
-Der Skill `skills/rismax-recherche/SKILL.md` ist in beiden Plugins gleich; der Workflow prüft das.
+Eine neue Version: `version` in `claude/.claude-plugin/plugin.json` erhöhen (gilt für beide Plugins), bei ChatGPT
+die `release_notes` in `chatgpt/openai.json` anpassen, auf `main` pushen.
 
 ## Build
 
 Jeder Push auf `main` prüft und baut beide Plugins (Workflow `Plugins`, ohne Secrets). Im Lauf liegen die
-Artefakte `rismax-chatgpt-<version>` und `rismax-claude-<version>`; jeder Download ist das Plugin-Zip mit den Dateien
-im Wurzelverzeichnis. Pushes auf andere Branches und Pull Requests werden nur geprüft.
+Artefakte `rismax-claude-<version>` und `rismax-chatgpt-<version>`; jeder Download ist das Plugin-Zip mit den
+Dateien im Wurzelverzeichnis. Das ChatGPT-Zip ins OpenAI-Plugin-Dashboard hochladen; das Claude-Plugin liest das
+Plugin-Verzeichnis von Anthropic direkt aus `claude/` auf `main`. Pushes auf andere Branches und Pull Requests werden
+nur geprüft.
 
-## Claude Code
-
-```
-/plugin marketplace add ari-ayvazyan/rismax-connectors
-/plugin install rismax@rismax
-```
-
-Beim ersten Werkzeugaufruf meldet sich Claude Code über OAuth bei rismax.at an (`/mcp` zeigt den Status).
-Lokal testen: `claude --plugin-dir ./claude`. Prüfen: `claude plugin validate ./claude`.
-
-## ChatGPT / Codex
-
-Das Artefakt `rismax-chatgpt-<version>` aus dem letzten Lauf auf `main` ins OpenAI-Plugin-Dashboard hochladen.
-Lokal:
+Lokal (bash und jq):
 
 ```
-cd chatgpt && zip -X -r ../rismax-chatgpt-<version>.zip .codex-plugin .mcp.json mcp.json plugin.json skills assets
+bash build-chatgpt.sh
+cd dist/chatgpt && zip -X -r ../rismax-chatgpt.zip .
+claude plugin validate ./claude
 ```
 
-Bei jeder Änderung `version` in `chatgpt/plugin.json` und `chatgpt/.codex-plugin/plugin.json` gleich erhöhen.
-
-## English
-
-Plugins that connect AI assistants to RISmax: research Austrian law (federal and state law in every version, case
-law of the Austrian courts, EU law and CJEU) with document numbers and links to the official version. `claude/` is
-the Claude Code plugin, `chatgpt/` the ChatGPT/Codex plugin; both use the MCP server `https://rismax.at/mcp` with
-OAuth sign-in. Content is in German. Not legal advice.
-
-## Links
-
-- Website: https://rismax.at
-- Privacy: https://rismax.at/datenschutz
-- Terms: https://rismax.at/nutzungsbedingungen
-- Support: https://rismax.at/kontakt
-
-Plugin-Dateien unter MIT-Lizenz (`LICENSE`); die Nutzung des Dienstes richtet sich nach den Nutzungsbedingungen von
-rismax.at.
+Plugin-Dateien unter MIT-Lizenz (`LICENSE`); die Nutzung des Dienstes richtet sich nach den
+[Nutzungsbedingungen](https://rismax.at/nutzungsbedingungen) von rismax.at.

@@ -1,10 +1,14 @@
 # RISmax für Claude Code
 
-Recherche im österreichischen Recht mit Quellen über [RISmax](https://rismax.at): Bundes- und Landesrecht in der
-Fassung zu jedem Stichtag mit wortgenauem Fassungsvergleich, Entscheidungen und Rechtssätze von VfGH, VwGH, OGH,
-BVwG, LVwG und weiteren Gerichten, EU-Verordnungen und -Richtlinien mit EuGH-Rechtsprechung, Geschäftszahlen,
-Zitiernetz (Folgejudikatur, meistzitierte Judikatur zu einer Norm) und Zählungen nach Jahr, Gericht und Ausgang.
-Jedes Ergebnis trägt die Dokumentnummer und verlinkt die amtliche Fassung. Keine Rechtsberatung.
+<!-- store:de: dieser Absatz ist auch die deutsche Beschreibung im ChatGPT-Store (build-chatgpt.sh) -->
+Recherche im österreichischen Recht und im EU-Recht mit Quellen: RISmax durchsucht die offenen Daten des
+Rechtsinformationssystems des Bundes (RIS) - Bundes- und Landesrecht in jeder Fassung, Entscheidungen und Rechtssätze
+von VfGH, VwGH, OGH, BVwG, LVwG und weiteren Gerichten - sowie alle geltenden EU-Verordnungen und -Richtlinien, AEUV,
+EUV, Grundrechtecharta und Entscheidungen von EuGH und EuG (EUR-Lex). Gesetzesstellen zu einem Stichtag, wortgenauer
+Fassungsvergleich, Geschäftszahlen, Zitiernetz (Folgejudikatur, meistzitierte Judikatur zu einer Norm) und Zählungen
+nach Jahr, Gericht und Ausgang. Jedes Ergebnis mit Dokumentnummer und Link auf die amtliche Fassung der Datenquelle
+(RIS bzw. EUR-Lex). Keine Rechtsberatung; ausländisches Recht ist nicht enthalten.
+<!-- /store:de -->
 
 ## Installation
 
@@ -30,9 +34,19 @@ OAuth an: E-Mail-Adresse auf rismax.at bestätigen, kostenlos. Danach einfach ei
 
 ## English
 
-Research Austrian law with sources: statutes in every version, Austrian case law, EU law and CJEU, citation network
-and statistics, each result with its document number and a link to the official version. Sign in via OAuth on first
-use. Content is in German. Not legal advice.
+<!-- store:en: this paragraph is also the ChatGPT store long description (build-chatgpt.sh) -->
+Research Austrian and EU law with sources: RISmax searches the official open data of the Austrian legal information
+system (RIS) - federal and state law in every version, decisions and legal principles (Rechtssätze) of the VfGH, VwGH,
+OGH, BVwG, LVwG and other courts - plus every EU regulation and directive in force, the EU treaties, the Charter of
+Fundamental Rights and the case law of the CJEU and the General Court (EUR-Lex). It reads statutes as in force on a
+given date, compares versions word by word, resolves case numbers, follows the citation network (which later decisions
+cite a decision, the most cited case law on a provision) and counts decisions by year, court and outcome. Every result
+carries its document number and links to the official version of its source (RIS or EUR-Lex) for checking. For lawyers
+and anyone researching Austrian law. Content is in German. Not legal advice; the law of other countries is not
+covered.
+<!-- /store:en -->
+
+Sign in via OAuth on first use.
 
 What it contains and sends: one skill (text) and the address of a remote MCP server; no code, hooks or settings
 changes. Every tool only reads public legal data. rismax.at receives only the tool calls Claude makes (e.g. a search

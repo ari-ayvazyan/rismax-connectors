@@ -1,7 +1,7 @@
 {
   "name": "rismax",
-  "displayName": "RISmax - Österr. Recht",
-  "version": "1.0.0",
+  "displayName": "RISmax.at - Österr. Rechte",
+  "version": "1.73.16",
   "description": "Österreichisches Recht mit Quellen: Bundes- und Landesrecht in jeder Fassung, Entscheidungen und Rechtssätze (VfGH, VwGH, OGH, BVwG, LVwG u. a.), EU-Recht und EuGH, Zitiernetz und Statistiken über RISmax.",
   "author": {
     "name": "Ari Michael Ayvazyan",
@@ -11,7 +11,16 @@
   "homepage": "https://rismax.at",
   "repository": "https://github.com/ari-ayvazyan/rismax-connectors",
   "license": "MIT",
-  "keywords": ["recht", "österreich", "ris", "judikatur", "gesetze", "eu-recht", "legal", "austria"],
+  "keywords": [
+    "recht",
+    "österreich",
+    "ris",
+    "judikatur",
+    "gesetze",
+    "eu-recht",
+    "legal",
+    "austria"
+  ],
   "icon": "./assets/logo.png",
   "documentationUrl": "https://rismax.at/agents",
   "supportUrl": "https://rismax.at/kontakt",

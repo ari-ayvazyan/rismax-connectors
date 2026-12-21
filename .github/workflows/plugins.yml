@@ -1,8 +1,10 @@
 # Checks both plugins on every push and pull request. A push to main (or a manual run: Actions -> Plugins -> Run
-# workflow) also builds both plugins as artifacts: `rismax-chatgpt-<version>` (upload to the OpenAI plugin dashboard)
-# and `rismax-claude-<version>` (the Claude Code plugin folder). GitHub serves an artifact as a zip, so each download
-# is the plugin zip itself (files at its root). The build needs no secrets.
-# Both plugins sign in with OAuth (rismax src/api/oauth.rs): every MCP URL is https://rismax.at/mcp without a key.
+# workflow) also publishes both as artifacts: `rismax-claude-<version>` (the Claude Code plugin folder) and
+# `rismax-chatgpt-<version>` (upload to the OpenAI plugin dashboard). GitHub serves an artifact as a zip, so each
+# download is the plugin zip itself (files at its root). The build needs no secrets.
+# claude/ is the one source of everything both plugins share; the ChatGPT plugin is built from it plus chatgpt/
+# (build-chatgpt.sh), so the two cannot drift apart. Both sign in with OAuth (rismax src/api/oauth.rs): the MCP URL is
+# https://rismax.at/mcp without a key.
 # This repository is shared with Anthropic and OpenAI for review: no key, password or token may ever be committed.
 name: Plugins
 
@@ -12,11 +14,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  check:
+  plugins:
     runs-on: ubuntu-latest
-    outputs:
-      chatgpt: ${{ steps.cv.outputs.version }}
-      claude: ${{ steps.lv.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - name: No secrets
@@ -25,65 +24,53 @@ jobs:
           if git grep -nIE 'rmx_[a-z0-9]+_[0-9a-f]{8,}|(api[_-]?key|secret|password|token)"?\s*[:=]\s*"?[A-Za-z0-9_\-]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY' -- . ':!.github/workflows/plugins.yml'; then
             echo "::error::possible secret in the repository"; exit 1
           fi
-      - name: Same skill in both plugins
-        run: diff -r claude/skills chatgpt/skills
-      - name: Server URL without key, OAuth
+      - name: Claude plugin
+        id: v
         run: |
-          for f in claude/.mcp.json chatgpt/mcp.json chatgpt/.mcp.json; do
-            test "$(jq -r .mcpServers.rismax.url "$f")" = "https://rismax.at/mcp" \
-              || { echo "::error::$f: server URL must be https://rismax.at/mcp (OAuth sign-in, no key)"; exit 1; }
-          done
-          for f in chatgpt/mcp.json chatgpt/.mcp.json; do
-            test "$(jq -r '.mcpServers.rismax.extensions["com.openai"].auth.type' "$f")" = oauth \
-              || { echo "::error::$f: extensions.com.openai.auth.type must be oauth (the directory rejects the zip without it)"; exit 1; }
-          done
-      - name: Claude plugin manifests
-        id: lv
-        run: |
-          for f in .claude-plugin/marketplace.json claude/.claude-plugin/plugin.json claude/.mcp.json; do jq empty "$f"; done
+          for f in .claude-plugin/marketplace.json claude/.claude-plugin/plugin.json claude/.mcp.json chatgpt/openai.json; do jq empty "$f"; done
+          test "$(jq -r .mcpServers.rismax.url claude/.mcp.json)" = "https://rismax.at/mcp" \
+            || { echo "::error::claude/.mcp.json: server URL must be https://rismax.at/mcp (OAuth sign-in, no key)"; exit 1; }
           test "$(jq -r .name claude/.claude-plugin/plugin.json)" = "$(jq -r '.plugins[0].name' .claude-plugin/marketplace.json)" \
             || { echo "::error::plugin name differs between plugin.json and marketplace.json"; exit 1; }
-          for f in $(jq -r '.icon' claude/.claude-plugin/plugin.json) skills/rismax-recherche/SKILL.md; do
+          for f in $(jq -r '.icon' claude/.claude-plugin/plugin.json) skills/rismax-recherche/SKILL.md README.md; do
             test -f "claude/$f" || { echo "::error::missing claude/$f"; exit 1; }
           done
           v=$(jq -r .version claude/.claude-plugin/plugin.json)
           test "$v" != null || { echo "::error::claude/.claude-plugin/plugin.json: version missing"; exit 1; }
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - name: ChatGPT plugin manifest
-        id: cv
-        working-directory: chatgpt
+      - name: Build the ChatGPT plugin
+        run: bash build-chatgpt.sh dist/chatgpt
+      - name: ChatGPT plugin (OpenAI's submission limits)
+        working-directory: dist/chatgpt
         run: |
-          for f in .codex-plugin/plugin.json .mcp.json mcp.json plugin.json; do jq empty "$f"; done
-          a=$(jq -r .version plugin.json); b=$(jq -r .version .codex-plugin/plugin.json)
-          if [ "$a" != "$b" ]; then echo "::error::version differs: plugin.json $a, .codex-plugin/plugin.json $b"; exit 1; fi
           i='.extensions["com.openai"].interface'
           jq -e "($i.displayName | length) <= 30 and ($i.shortDescription | length) <= 30" plugin.json >/dev/null \
             || { echo "::error::displayName and shortDescription: at most 30 characters"; exit 1; }
           jq -e "[$i.websiteURL, $i.supportURL, $i.privacyPolicyURL, $i.termsOfServiceURL] | all(startswith(\"https://\"))" plugin.json >/dev/null \
             || { echo "::error::websiteURL, supportURL, privacyPolicyURL, termsOfServiceURL: HTTPS required"; exit 1; }
+          jq -e "[$i.longDescription, .extensions[\"com.openai\"].publication.translations[\"de-DE\"].description] | all(length > 100)" plugin.json >/dev/null \
+            || { echo "::error::store texts missing (claude/README.md <!-- store:de --> / <!-- store:en -->)"; exit 1; }
           t='.extensions["com.openai"].review.test_cases'
           jq -e "($t.positive | length) == 5 and ($t.negative | length) == 3" plugin.json >/dev/null \
             || { echo "::error::review needs exactly 5 positive and 3 negative test cases"; exit 1; }
           for f in $(jq -r "$i.logo, $i.composerIcon" plugin.json) skills/rismax-recherche/SKILL.md; do
             test -f "$f" || { echo "::error::missing $f"; exit 1; }
           done
-          echo "version=$a" >> "$GITHUB_OUTPUT"
-
-  build:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
-    needs: check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/upload-artifact@v7
+          for f in mcp.json .mcp.json; do
+            test "$(jq -r '.mcpServers.rismax.extensions["com.openai"].auth.type' "$f")" = oauth \
+              || { echo "::error::$f: extensions.com.openai.auth.type must be oauth (the directory rejects the zip without it)"; exit 1; }
+          done
+      - if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
         with:
-          name: rismax-chatgpt-${{ needs.check.outputs.chatgpt }}
-          path: chatgpt/
+          name: rismax-claude-${{ steps.v.outputs.version }}
+          path: claude/
           include-hidden-files: true
           if-no-files-found: error
-      - uses: actions/upload-artifact@v7
+      - if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
         with:
-          name: rismax-claude-${{ needs.check.outputs.claude }}
-          path: claude/
+          name: rismax-chatgpt-${{ steps.v.outputs.version }}
+          path: dist/chatgpt/
           include-hidden-files: true
           if-no-files-found: error
