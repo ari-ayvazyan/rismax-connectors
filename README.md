@@ -16,7 +16,8 @@ daraus gebaut, damit keines der beiden mit veraltetem Inhalt ausgeliefert wird.
 | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | Claude-Code-Marketplace mit dem Plugin aus `claude/` |
 
 Eine neue Version: `version` in `claude/.claude-plugin/plugin.json` erhöhen (gilt für beide Plugins), bei ChatGPT
-die `release_notes` in `chatgpt/openai.json` anpassen, auf `main` pushen.
+die `release_notes` in `chatgpt/openai.json` anpassen, auf `main` pushen. Der Workflow legt dann das Release
+`v<version>` mit beiden Zips an (einmal je Version; Pushes ohne neue Version erzeugen kein Release).
 
 ## Build
 

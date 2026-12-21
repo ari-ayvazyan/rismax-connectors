@@ -2,6 +2,10 @@
 # workflow) also publishes both as artifacts: `rismax-claude-<version>` (the Claude Code plugin folder) and
 # `rismax-chatgpt-<version>` (upload to the OpenAI plugin dashboard). GitHub serves an artifact as a zip, so each
 # download is the plugin zip itself (files at its root). The build needs no secrets.
+# Releases: a push to main whose version (claude/.claude-plugin/plugin.json, one version for both plugins) has no
+# release yet creates the release `v<version>` on that commit, with both zips attached and the commits since the
+# previous release as notes. So a new release = raise `version` and push; pushes without a new version change no
+# release. Uses the workflow's own GITHUB_TOKEN (contents: write), no stored secret.
 # claude/ is the one source of everything both plugins share; the ChatGPT plugin is built from it plus chatgpt/
 # (build-chatgpt.sh), so the two cannot drift apart. Both sign in with OAuth (rismax src/api/oauth.rs): the MCP URL is
 # https://rismax.at/mcp without a key.
@@ -16,6 +20,8 @@ on:
 jobs:
   plugins:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # the release on main; pull requests from forks get read-only tokens anyway
     steps:
       - uses: actions/checkout@v7
       - name: No secrets
@@ -74,3 +80,22 @@ jobs:
           path: dist/chatgpt/
           include-hidden-files: true
           if-no-files-found: error
+      - name: Release v<version> (once per version)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "release v$V exists: nothing to do (raise version in claude/.claude-plugin/plugin.json for a new one)"
+            exit 0
+          fi
+          (cd claude && zip -X -q -r "../rismax-claude-$V.zip" .)
+          (cd dist/chatgpt && zip -X -q -r "../../rismax-chatgpt-$V.zip" .)
+          printf '%s\n' \
+            "Claude-Code-Plugin und ChatGPT/Codex-Plugin für RISmax, Version $V." "" \
+            "- \`rismax-claude-$V.zip\`: der Plugin-Ordner \`claude/\` (das Plugin-Verzeichnis von Anthropic liest ihn direkt von \`main\`)" \
+            "- \`rismax-chatgpt-$V.zip\`: das ChatGPT/Codex-Plugin für das OpenAI-Plugin-Dashboard" "" \
+            "Beide verbinden \`https://rismax.at/mcp\` mit OAuth-Anmeldung, ohne Schlüssel." > notes.md
+          gh release create "v$V" --target "$GITHUB_SHA" --title "RISmax Plugins $V" --notes-file notes.md \
+            --generate-notes "rismax-claude-$V.zip" "rismax-chatgpt-$V.zip"
