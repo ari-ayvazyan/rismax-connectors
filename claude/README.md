@@ -33,7 +33,7 @@ RISmax nicht gut bearbeiten kann, oder ein Vorschlag.
 - Zwei Skills (Text) und die Adresse eines entfernten MCP-Servers. Das Plugin führt keinen Code aus, startet keine
   Prozesse, hat keine Hooks und ändert keine Einstellungen.
 - Alle Werkzeuge lesen nur öffentliche Rechtsdaten; nur `feedback` speichert etwas: die Rückmeldung für den
-  Betreiber, ohne E-Mail-Adressen und ähnliche Kennungen.
+  Betreiber, ohne Telefonnummern und ähnliche Kennungen (eine E-Mail-Adresse für eine Antwort bleibt).
 - An rismax.at gehen nur die Werkzeugaufrufe, die Claude sendet (etwa ein Suchbegriff, eine Geschäftszahl oder eine
   Dokumentnummer), nicht das Gespräch. Bei der Anmeldung die E-Mail-Adresse, die die Person auf rismax.at eingibt.
 - rismax.at speichert Zugriffe samt IP-Adresse höchstens 30 Tage; Einzelheiten in der
@@ -61,7 +61,7 @@ Sign in via OAuth on first use.
 
 What it contains and sends: two skills (text) and the address of a remote MCP server; no code, hooks or settings
 changes. Every tool only reads public legal data, except `feedback`, which stores a note for the operator (identifiers
-such as e-mail addresses removed). rismax.at receives only the tool calls Claude makes (e.g. a search
+such as phone numbers removed; an e-mail address for an answer stays). rismax.at receives only the tool calls Claude makes (e.g. a search
 term or case number), not the conversation, and at sign-in the e-mail address the person enters. Access logs with IP
 addresses are kept at most 30 days.
 
