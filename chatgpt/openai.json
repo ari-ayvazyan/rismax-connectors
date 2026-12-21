@@ -1,14 +1,14 @@
 {
   "interface": {
-    "shortDescription": "Austrian and EU law, cited",
+    "shortDescription": "Österreichisches und EU-Recht",
     "category": "Education & Research",
     "capabilities": [
-      "Search Austrian law and case law",
-      "Read statutes in the version for a date",
-      "Compare statute versions",
-      "Resolve case numbers",
-      "Follow citations and later case law",
-      "Count decisions by year, court and outcome"
+      "Österreichisches Recht und Judikatur durchsuchen",
+      "Gesetzesstellen zu einem Stichtag lesen",
+      "Gesetzesfassungen wortgenau vergleichen",
+      "Geschäftszahlen auflösen",
+      "Zitate und Folgejudikatur verfolgen",
+      "Entscheidungen nach Jahr, Gericht und Ausgang zählen"
     ],
     "defaultPrompt": [
       "Recherchiere österreichisches Recht zu diesem Sachverhalt mit RISmax.",
@@ -74,8 +74,8 @@
   "publication": {
     "release_notes": "Austrian and EU law with sources: statutes in every version and word-by-word version comparison, case law and legal principles of the Austrian courts, EU regulations, directives and treaties with CJEU case law, case numbers, citation network and statistics, each with its document number and a link to the official source (RIS or EUR-Lex). New sources are added continuously. Sign-in with a confirmed e-mail address (OAuth).",
     "translations": {
-      "de-DE": {
-        "subtitle": "Österreichisches und EU-Recht"
+      "en-US": {
+        "subtitle": "Austrian and EU law, cited"
       }
     }
   }

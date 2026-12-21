@@ -55,7 +55,7 @@ jobs:
             || { echo "::error::displayName and shortDescription: at most 30 characters"; exit 1; }
           jq -e "[$i.websiteURL, $i.supportURL, $i.privacyPolicyURL, $i.termsOfServiceURL] | all(startswith(\"https://\"))" plugin.json >/dev/null \
             || { echo "::error::websiteURL, supportURL, privacyPolicyURL, termsOfServiceURL: HTTPS required"; exit 1; }
-          jq -e "[$i.longDescription, .extensions[\"com.openai\"].publication.translations[\"de-DE\"].description] | all(length > 100)" plugin.json >/dev/null \
+          jq -e "[$i.longDescription, .extensions[\"com.openai\"].publication.translations[\"en-US\"].description] | all(length > 100)" plugin.json >/dev/null \
             || { echo "::error::store texts missing (claude/README.md <!-- store:de --> / <!-- store:en -->)"; exit 1; }
           t='.extensions["com.openai"].review.test_cases'
           jq -e "($t.positive | length) == 5 and ($t.negative | length) == 3" plugin.json >/dev/null \

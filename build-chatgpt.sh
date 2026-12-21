@@ -4,7 +4,7 @@
 #                                logo (.claude-plugin/icon.png, the directory reads it there),
 #                                and in claude/README.md the store texts (<!-- store:de --> and <!-- store:en -->)
 #   chatgpt/openai.json          only what ChatGPT has and Claude does not: short description, capabilities, prompts,
-#                                category, colour, review test cases, release notes, German subtitle
+#                                category, colour, review test cases, release notes, English subtitle
 #   chatgpt/assets/icon.png      the composer icon
 # Output: <out> (default dist/chatgpt) with plugin.json, .codex-plugin/plugin.json, mcp.json, .mcp.json, skills/,
 # assets/; zip its contents for the OpenAI plugin dashboard. Needs bash and jq.
@@ -18,7 +18,7 @@ o=chatgpt/openai.json
 store() {
   local t
   t=$(tr -d '\r' < claude/README.md | awk -v s="<!-- store:$1" -v e="<!-- /store:$1 -->" \
-    'index($0, e) == 1 {p = 0} p {printf "%s%s", sep, $0; sep = " "} index($0, s) == 1 {p = 1}')
+    'index($0, e) == 1 {p = 0} p && $0 == "" {sep = "\n\n"; next} p {printf "%s%s", sep, $0; sep = " "} index($0, s) == 1 {p = 1}')
   [ -n "$t" ] || { echo "claude/README.md: no <!-- store:$1 --> paragraph" >&2; exit 1; }
   printf '%s' "$t"
 }
@@ -35,11 +35,11 @@ cp chatgpt/assets/icon.png "$out/assets/"
 # the extension with the parts taken from the Claude plugin
 ext=$(jq --slurpfile c "$c" --arg de "$de" --arg en "$en" '
   ($c[0]) as $c
-  | .interface = ({displayName: $c.displayName, shortDescription: .interface.shortDescription, longDescription: $en,
+  | .interface = ({displayName: $c.displayName, shortDescription: .interface.shortDescription, longDescription: $de,
       developerName: $c.author.name, category: .interface.category, capabilities: .interface.capabilities,
       websiteURL: $c.homepage, supportURL: $c.supportUrl, privacyPolicyURL: $c.privacyPolicyUrl,
       termsOfServiceURL: $c.termsOfServiceUrl} + (.interface | del(.shortDescription, .category, .capabilities)))
-  | .publication.translations["de-DE"].description = $de' "$o")
+  | .publication.translations["en-US"].description = $en' "$o")
 common='{name, version, description, author, homepage, keywords}'
 
 jq --argjson ext "$ext" "{\"\$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\"} + $common

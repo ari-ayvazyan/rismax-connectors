@@ -21,7 +21,7 @@ m=microsoft/m365.json
 # a store paragraph of claude/README.md (same as build-chatgpt.sh)
 store() {
   tr -d '\r' < claude/README.md | awk -v s="<!-- store:$1" -v e="<!-- /store:$1 -->" \
-    'index($0, e) == 1 {p = 0} p {printf "%s%s", sep, $0; sep = " "} index($0, s) == 1 {p = 1}'
+    'index($0, e) == 1 {p = 0} p && $0 == "" {sep = "\n\n"; next} p {printf "%s%s", sep, $0; sep = " "} index($0, s) == 1 {p = 1}'
 }
 de=$(store de)
 [ -n "$de" ] || { echo "claude/README.md: no <!-- store:de --> paragraph" >&2; exit 1; }
