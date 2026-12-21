@@ -23,8 +23,8 @@ Fassung der Datenquelle. Keine Rechtsberatung.
 Das Plugin verbindet den MCP-Server `https://rismax.at/mcp`. Beim ersten Werkzeugaufruf meldet sich Claude Code über
 OAuth an: E-Mail-Adresse auf rismax.at bestätigen, kostenlos. Danach einfach eine Rechtsfrage stellen, etwa
 „Wie lautete § 21 Abs. 7 BFA-VG am 1. Mai 2019?“ oder „Welche Folgejudikatur zitiert RS0078341?“. Der Skill
-`rismax-recherche` lässt Claude die Dokumentation des Servers lesen (Vorgehen, Zitierformen, Vorlage für ein
-Recherchememo) und nur zitieren, was es selbst gelesen hat.
+`rismax-recherche` beschreibt das Vorgehen einer Rechtsrecherche und warum es hilft, die Zitiergrundsätze und eine
+Gliederung für das Ergebnis.
 
 ## Was das Plugin enthält und sendet
 
