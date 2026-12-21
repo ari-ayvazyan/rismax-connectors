@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the ChatGPT/Codex plugin from the Claude plugin, so every shared text and file exists once in this repo:
-#   claude/                      name, version, description, author, links, keywords, skill, logo, MCP server URL,
+#   claude/                      name, version, description, author, links, keywords, skill, MCP server URL,
+#                                logo (.claude-plugin/icon.png, the directory reads it there),
 #                                and in claude/README.md the store texts (<!-- store:de --> and <!-- store:en -->)
 #   chatgpt/openai.json          only what ChatGPT has and Claude does not: short description, capabilities, prompts,
 #                                category, colour, review test cases, release notes, German subtitle
@@ -28,7 +29,8 @@ url=$(jq -r '.mcpServers.rismax.url' claude/.mcp.json)
 rm -rf "$out"
 mkdir -p "$out/.codex-plugin" "$out/assets"
 cp -r claude/skills "$out/"
-cp claude/assets/logo.png chatgpt/assets/icon.png "$out/assets/"
+cp claude/.claude-plugin/icon.png "$out/assets/logo.png"
+cp chatgpt/assets/icon.png "$out/assets/"
 
 # the extension with the parts taken from the Claude plugin
 ext=$(jq --slurpfile c "$c" --arg de "$de" --arg en "$en" '
