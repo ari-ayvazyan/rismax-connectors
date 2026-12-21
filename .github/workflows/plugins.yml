@@ -1,4 +1,4 @@
-# Checks both plugins on every push and pull request. A push to master (or a manual run: Actions -> Plugins -> Run
+# Checks both plugins on every push and pull request. A push to main (or a manual run: Actions -> Plugins -> Run
 # workflow) also builds both plugins as artifacts: `rismax-chatgpt-<version>` (upload to the OpenAI plugin dashboard)
 # and `rismax-claude-<version>` (the Claude Code plugin folder). GitHub serves an artifact as a zip, so each download
 # is the plugin zip itself (files at its root). The build needs no secrets.
@@ -70,7 +70,7 @@ jobs:
           echo "version=$a" >> "$GITHUB_OUTPUT"
 
   build:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     needs: check
     runs-on: ubuntu-latest
     steps:
