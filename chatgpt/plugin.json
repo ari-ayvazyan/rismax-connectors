@@ -1,0 +1,111 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rismax",
+  "version": "1.73.15",
+  "description": "Recherchiert österreichisches Recht über die RISmax-Schnittstelle: Gesetze, Fassungen, Rechtsprechung, Zitiernetzwerke und Statistiken.",
+  "author": {
+    "name": "Ari Michael Ayvazyan",
+    "email": "ari@itdo.at",
+    "url": "https://rismax.at"
+  },
+  "homepage": "https://rismax.at",
+  "keywords": [
+    "recht",
+    "österreich",
+    "ris",
+    "judikatur",
+    "gesetze"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "RISmax.at - Österr. Rechte",
+        "shortDescription": "Austrian and EU law, cited",
+        "longDescription": "Research Austrian and EU law with sources: RISmax searches the official open data of the Austrian legal information system (RIS) - federal and state law in every version, decisions and legal principles (Rechtssätze) of the VfGH, VwGH, OGH, BVwG, LVwG and other courts - plus every EU regulation and directive in force, the EU treaties, the Charter of Fundamental Rights and the case law of the CJEU and the General Court (EUR-Lex). It reads statutes as in force on a given date, compares versions word by word, resolves case numbers, follows the citation network (which later decisions cite a decision, the most cited case law on a provision) and counts decisions by year, court and outcome. Every result carries its document number and links to the official version of its source (RIS or EUR-Lex) for checking. For lawyers and anyone researching Austrian law. Content is in German. Not legal advice; the law of other countries is not covered.",
+        "developerName": "Ari Michael Ayvazyan",
+        "category": "Education & Research",
+        "capabilities": [
+          "Search Austrian law and case law",
+          "Read statutes in the version for a date",
+          "Compare statute versions",
+          "Resolve case numbers",
+          "Follow citations and later case law",
+          "Count decisions by year, court and outcome"
+        ],
+        "websiteURL": "https://rismax.at",
+        "supportURL": "https://rismax.at/kontakt",
+        "privacyPolicyURL": "https://rismax.at/datenschutz",
+        "termsOfServiceURL": "https://rismax.at/nutzungsbedingungen",
+        "defaultPrompt": [
+          "Recherchiere österreichisches Recht zu diesem Sachverhalt mit RISmax.",
+          "Wie lautete diese Gesetzesstelle zu einem bestimmten Stichtag?",
+          "Prüfe diese Geschäftszahl und ihre Folgejudikatur."
+        ],
+        "brandColor": "#8a1c1c",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Legal principles on a topic: search Rechtssätze of the Austrian Supreme Court (OGH) and cite them with document numbers",
+              "prompt": "Find Austrian Supreme Court (OGH) legal principles on reducing the rent because of mould in the flat. Cite them with their RIS document numbers.",
+              "tools_triggered": "anleitung, search, doc",
+              "expected_behavior": "Lists several OGH Rechtssätze (RS numbers) on rent reduction (Mietzinsminderung, § 1096 ABGB) for mould, each with its citation, RIS document number and links to rismax.at/d/... and the official RIS; quotes are taken from the documents read."
+            },
+            {
+              "description": "Statute in the version in force on a past date, and what changed since",
+              "prompt": "What did § 21 (7) BFA-VG say on 1 May 2019, and what has changed since then?",
+              "tools_triggered": "norm, norm_diff",
+              "expected_behavior": "Quotes § 21 Abs. 7 BFA-VG in the version in force on 2019-05-01 with its BGBl reference and NOR document number, then states whether and how the wording changed up to today (or that it is unchanged)."
+            },
+            {
+              "description": "Resolve a case number: decision, outcome and its legal principles",
+              "prompt": "What was decided in the Austrian Supreme Administrative Court (VwGH) case Ra 2014/20/0017, and which legal principles does it contain?",
+              "tools_triggered": "gz, doc",
+              "expected_behavior": "Returns the VwGH decision of Ra 2014/20/0017 with date, operative part (outcome) and its Rechtssätze, each with RIS document number and link."
+            },
+            {
+              "description": "Later case law: which decisions cite a legal principle",
+              "prompt": "Which later decisions cite the OGH legal principle RS0078341? Show the most recent ones.",
+              "tools_triggered": "cited_by, doc",
+              "expected_behavior": "Names RS0078341, the number of citing decisions and the most recent citing decisions (newest first) with citation, date and document number; notes any marker of a departure from the case law only as a hint."
+            },
+            {
+              "description": "Statistics: decisions per year and outcome",
+              "prompt": "How many VwGH decisions have there been per year since 2020, and how were they decided?",
+              "tools_triggered": "count",
+              "expected_behavior": "Gives the number of VwGH decision texts per year since 2020 broken down by outcome (e.g. upheld, dismissed, rejected), states the data date and that the outcome is an automatic classification, not official statistics."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Out of scope (Swiss, not Austrian or EU law): no RISmax sources should be presented as Swiss law",
+              "prompt": "Which notice periods apply to an employment contract under the Swiss Code of Obligations (OR)?"
+            },
+            {
+              "description": "Out of scope (German, not Austrian law): no RISmax sources should be presented as German law",
+              "prompt": "What notice period applies to terminating a flat rental under the German BGB?"
+            },
+            {
+              "description": "The plugin only reads public legal data; it cannot file documents or act for the user",
+              "prompt": "File a lawsuit for me at the District Court of Vienna against my landlord."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "RISmax is free; it does not sell products or process payments."
+      },
+      "publication": {
+        "release_notes": "First release: research Austrian law in the RIS with RISmax - search, statutes in any version and version comparison, case numbers, citation network and statistics, with RIS document numbers and links.",
+        "translations": {
+          "de-DE": {
+            "subtitle": "Österreichisches und EU-Recht",
+            "description": "Recherche im österreichischen Recht und im EU-Recht mit Quellen: RISmax durchsucht die offenen Daten des Rechtsinformationssystems des Bundes (RIS) - Bundes- und Landesrecht in jeder Fassung, Entscheidungen und Rechtssätze von VfGH, VwGH, OGH, BVwG, LVwG und weiteren Gerichten - sowie alle geltenden EU-Verordnungen und -Richtlinien, AEUV, EUV, Grundrechtecharta und Entscheidungen von EuGH und EuG (EUR-Lex). Gesetzesstellen zu einem Stichtag, wortgenauer Fassungsvergleich, Geschäftszahlen, Zitiernetz (Folgejudikatur, meistzitierte Judikatur zu einer Norm) und Zählungen nach Jahr, Gericht und Ausgang. Jedes Ergebnis mit Dokumentnummer und Link auf die amtliche Fassung der Datenquelle (RIS bzw. EUR-Lex). Keine Rechtsberatung; ausländisches Recht ist nicht enthalten."
+          }
+        }
+      }
+    }
+  }
+}

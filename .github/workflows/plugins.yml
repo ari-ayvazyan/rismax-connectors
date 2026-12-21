@@ -1,0 +1,77 @@
+# Checks both plugins on every push; on a manual run (Actions -> Plugins -> Run workflow) also builds the ChatGPT/Codex
+# plugin as the artifact `rismax-chatgpt-<version>`. GitHub serves an artifact as a zip, so the download is the plugin
+# zip itself (files at its root), ready to upload to the OpenAI plugin dashboard.
+# Both plugins sign in with OAuth (rismax src/api/oauth.rs): every MCP URL is https://rismax.at/mcp without a key.
+# This repository is shared with Anthropic and OpenAI for review: no key, password or token may ever be committed.
+name: Plugins
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: No secrets
+        run: |
+          # MCP keys (rmx_<id>_<sig>) and anything that looks like a credential
+          if git grep -nIE 'rmx_[a-z0-9]+_[0-9a-f]{8,}|(api[_-]?key|secret|password|token)"?\s*[:=]\s*"?[A-Za-z0-9_\-]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY' -- . ':!.github/workflows/plugins.yml'; then
+            echo "::error::possible secret in the repository"; exit 1
+          fi
+      - name: Same skill in both plugins
+        run: diff -r claude/skills chatgpt/skills
+      - name: Server URL without key, OAuth
+        run: |
+          for f in claude/.mcp.json chatgpt/mcp.json chatgpt/.mcp.json; do
+            test "$(jq -r .mcpServers.rismax.url "$f")" = "https://rismax.at/mcp" \
+              || { echo "::error::$f: server URL must be https://rismax.at/mcp (OAuth sign-in, no key)"; exit 1; }
+          done
+          for f in chatgpt/mcp.json chatgpt/.mcp.json; do
+            test "$(jq -r '.mcpServers.rismax.extensions["com.openai"].auth.type' "$f")" = oauth \
+              || { echo "::error::$f: extensions.com.openai.auth.type must be oauth (the directory rejects the zip without it)"; exit 1; }
+          done
+      - name: Claude plugin manifests
+        run: |
+          for f in .claude-plugin/marketplace.json claude/.claude-plugin/plugin.json claude/.mcp.json; do jq empty "$f"; done
+          test "$(jq -r .name claude/.claude-plugin/plugin.json)" = "$(jq -r '.plugins[0].name' .claude-plugin/marketplace.json)" \
+            || { echo "::error::plugin name differs between plugin.json and marketplace.json"; exit 1; }
+          for f in $(jq -r '.icon' claude/.claude-plugin/plugin.json) skills/rismax-recherche/SKILL.md; do
+            test -f "claude/$f" || { echo "::error::missing claude/$f"; exit 1; }
+          done
+      - name: ChatGPT plugin manifest
+        id: v
+        working-directory: chatgpt
+        run: |
+          for f in .codex-plugin/plugin.json .mcp.json mcp.json plugin.json; do jq empty "$f"; done
+          a=$(jq -r .version plugin.json); b=$(jq -r .version .codex-plugin/plugin.json)
+          if [ "$a" != "$b" ]; then echo "::error::version differs: plugin.json $a, .codex-plugin/plugin.json $b"; exit 1; fi
+          i='.extensions["com.openai"].interface'
+          jq -e "($i.displayName | length) <= 30 and ($i.shortDescription | length) <= 30" plugin.json >/dev/null \
+            || { echo "::error::displayName and shortDescription: at most 30 characters"; exit 1; }
+          jq -e "[$i.websiteURL, $i.supportURL, $i.privacyPolicyURL, $i.termsOfServiceURL] | all(startswith(\"https://\"))" plugin.json >/dev/null \
+            || { echo "::error::websiteURL, supportURL, privacyPolicyURL, termsOfServiceURL: HTTPS required"; exit 1; }
+          t='.extensions["com.openai"].review.test_cases'
+          jq -e "($t.positive | length) == 5 and ($t.negative | length) == 3" plugin.json >/dev/null \
+            || { echo "::error::review needs exactly 5 positive and 3 negative test cases"; exit 1; }
+          for f in $(jq -r "$i.logo, $i.composerIcon" plugin.json) skills/rismax-recherche/SKILL.md; do
+            test -f "$f" || { echo "::error::missing $f"; exit 1; }
+          done
+          echo "version=$a" >> "$GITHUB_OUTPUT"
+
+  chatgpt-zip:
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rismax-chatgpt-${{ needs.check.outputs.version }}
+          path: chatgpt/
+          include-hidden-files: true
+          if-no-files-found: error

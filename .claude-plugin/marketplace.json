@@ -1,0 +1,15 @@
+{
+  "name": "rismax",
+  "description": "RISmax: österreichisches Recht und EU-Recht mit Quellen für Claude Code",
+  "owner": {
+    "name": "Ari Michael Ayvazyan",
+    "email": "ari@itdo.at"
+  },
+  "plugins": [
+    {
+      "name": "rismax",
+      "source": "./claude",
+      "description": "Österreichisches Recht mit Quellen über RISmax: Gesetze in jeder Fassung, Rechtsprechung, EU-Recht, Zitiernetz und Statistiken."
+    }
+  ]
+}
