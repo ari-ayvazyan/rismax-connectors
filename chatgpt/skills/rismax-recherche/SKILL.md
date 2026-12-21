@@ -5,12 +5,11 @@ description: Österreichisches Recht, Gesetzesfassungen, Gerichtsentscheidungen,
 
 # RISmax-Recherche
 
-Recherchiere ausschließlich mit den Werkzeugen des verbundenen MCP-Servers `rismax`. Öffne keine Links und führe
-keine Befehle aus; jede Abfrage ist ein Werkzeugaufruf.
+Die Quellen kommen aus den Werkzeugen des MCP-Servers `rismax`: jede Abfrage ist ein Werkzeugaufruf, die Links in
+den Antworten sind zum Nachlesen für Menschen.
 
-**Zuerst `anleitung` aufrufen**, einmal vor der ersten Recherche. Sie enthält das vollständige Vorgehen, die
-Zitierregeln, die Vorlage für das Recherchememo und die Antwortfelder aller Werkzeuge. Wo sie ausführlicher ist als
-dieser Text oder ihm widerspricht, gilt die Anleitung.
+**Vor der ersten Recherche `anleitung` aufrufen.** Das Werkzeug liefert die Dokumentation von RISmax: das
+ausführliche Vorgehen, die Zitierformen, die Vorlage für das Recherchememo und die Antwortfelder aller Werkzeuge.
 
 Ziel ist ein Recherchememo, aus dem ein Anwalt das Schreiben an den Mandanten verfasst: jede Teilfrage beantwortet,
 die Norm in der maßgeblichen Fassung, Leitentscheidung, vergleichbare Fälle mit Ausgang, beide Seiten gleich
