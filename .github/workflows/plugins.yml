@@ -6,8 +6,9 @@
 # release yet creates the release `v<version>` on that commit, with both zips attached and the commits since the
 # previous release as notes. So a new release = raise `version` and push; pushes without a new version change no
 # release. Uses the workflow's own GITHUB_TOKEN (contents: write), no stored secret.
-# claude/ is the one source of everything both plugins share; the ChatGPT plugin is built from it plus chatgpt/
-# (build-chatgpt.sh), so the two cannot drift apart. Both sign in with OAuth (rismax src/api/oauth.rs): the MCP URL is
+# claude/ is the one source of everything the plugins share; the ChatGPT plugin is built from it plus chatgpt/
+# (build-chatgpt.sh) and the Microsoft 365 Copilot agent from it plus microsoft/ (build-microsoft.sh), so they cannot
+# drift apart. The Microsoft zip is attached to a release only once microsoft/m365.json has its OAuth reference id. Both sign in with OAuth (rismax src/api/oauth.rs): the MCP URL is
 # https://rismax.at/mcp without a key.
 # This repository is shared with Anthropic and OpenAI for review: no key, password or token may ever be committed.
 name: Plugins
@@ -66,6 +67,14 @@ jobs:
             test "$(jq -r '.mcpServers.rismax.extensions["com.openai"].auth.type' "$f")" = oauth \
               || { echo "::error::$f: extensions.com.openai.auth.type must be oauth (the directory rejects the zip without it)"; exit 1; }
           done
+      - name: Build the Microsoft 365 Copilot agent (checks Microsoft's limits)
+        run: bash build-microsoft.sh dist/microsoft
+      - if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: rismax-microsoft-${{ steps.v.outputs.version }}
+          path: dist/microsoft/
+          if-no-files-found: error
       - if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v7
         with:
@@ -92,10 +101,17 @@ jobs:
           fi
           (cd claude && zip -X -q -r "../rismax-claude-$V.zip" .)
           (cd dist/chatgpt && zip -X -q -r "../../rismax-chatgpt-$V.zip" .)
+          files=("rismax-claude-$V.zip" "rismax-chatgpt-$V.zip")
+          ms="- Microsoft 365 Copilot: noch kein Paket, die OAuth-Registrierung fehlt (microsoft/README.md)"
+          if [ -n "$(jq -r .oauth.referenceId microsoft/m365.json)" ]; then
+            (cd dist/microsoft && zip -X -q -r "../../rismax-microsoft-$V.zip" .)
+            files+=("rismax-microsoft-$V.zip")
+            ms="- \`rismax-microsoft-$V.zip\`: der Agent für Microsoft 365 Copilot (App hochladen oder Partner Center)"
+          fi
           printf '%s\n' \
-            "Claude-Code-Plugin und ChatGPT/Codex-Plugin für RISmax, Version $V." "" \
+            "RISmax für Claude Code, ChatGPT/Codex und Microsoft 365 Copilot, Version $V." "" \
             "- \`rismax-claude-$V.zip\`: der Plugin-Ordner \`claude/\` (das Plugin-Verzeichnis von Anthropic liest ihn direkt von \`main\`)" \
-            "- \`rismax-chatgpt-$V.zip\`: das ChatGPT/Codex-Plugin für das OpenAI-Plugin-Dashboard" "" \
-            "Beide verbinden \`https://rismax.at/mcp\` mit OAuth-Anmeldung, ohne Schlüssel." > notes.md
+            "- \`rismax-chatgpt-$V.zip\`: das ChatGPT/Codex-Plugin für das OpenAI-Plugin-Dashboard" "$ms" "" \
+            "Alle verbinden \`https://rismax.at/mcp\` mit OAuth-Anmeldung, ohne Schlüssel." > notes.md
           gh release create "v$V" --target "$GITHUB_SHA" --title "RISmax Plugins $V" --notes-file notes.md \
-            --generate-notes "rismax-claude-$V.zip" "rismax-chatgpt-$V.zip"
+            --generate-notes "${files[@]}"

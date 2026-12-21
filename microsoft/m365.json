@@ -1,0 +1,12 @@
+{
+  "appId": "8c2dd8ff-73ec-4d4b-9be8-ae77ca34de60",
+  "nameForHuman": "RISmax",
+  "shortDescription": "Österreichisches Recht und EU-Recht mit Quellen aus RIS und EUR-Lex",
+  "oauth": {
+    "referenceId": "",
+    "clientId": "Y3x7InIiOlsiaHR0cHM6Ly90ZWFtcy5taWNyb3NvZnQuY29tL2FwaS9wbGF0Zm9ybS92MS4wL29BdXRoUmVkaXJlY3QiXX0.6818a1f04a8c6db3b9209fe386f004f3",
+    "authorizationUrl": "https://rismax.at/oauth/authorize",
+    "tokenUrl": "https://rismax.at/oauth/token",
+    "scope": "rismax"
+  }
+}
