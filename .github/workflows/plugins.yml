@@ -1,6 +1,7 @@
-# Checks both plugins on every push; on a manual run (Actions -> Plugins -> Run workflow) also builds the ChatGPT/Codex
-# plugin as the artifact `rismax-chatgpt-<version>`. GitHub serves an artifact as a zip, so the download is the plugin
-# zip itself (files at its root), ready to upload to the OpenAI plugin dashboard.
+# Checks both plugins on every push and pull request. A push to master (or a manual run: Actions -> Plugins -> Run
+# workflow) also builds both plugins as artifacts: `rismax-chatgpt-<version>` (upload to the OpenAI plugin dashboard)
+# and `rismax-claude-<version>` (the Claude Code plugin folder). GitHub serves an artifact as a zip, so each download
+# is the plugin zip itself (files at its root). The build needs no secrets.
 # Both plugins sign in with OAuth (rismax src/api/oauth.rs): every MCP URL is https://rismax.at/mcp without a key.
 # This repository is shared with Anthropic and OpenAI for review: no key, password or token may ever be committed.
 name: Plugins
@@ -14,7 +15,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.v.outputs.version }}
+      chatgpt: ${{ steps.cv.outputs.version }}
+      claude: ${{ steps.lv.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - name: No secrets
@@ -36,6 +38,7 @@ jobs:
               || { echo "::error::$f: extensions.com.openai.auth.type must be oauth (the directory rejects the zip without it)"; exit 1; }
           done
       - name: Claude plugin manifests
+        id: lv
         run: |
           for f in .claude-plugin/marketplace.json claude/.claude-plugin/plugin.json claude/.mcp.json; do jq empty "$f"; done
           test "$(jq -r .name claude/.claude-plugin/plugin.json)" = "$(jq -r '.plugins[0].name' .claude-plugin/marketplace.json)" \
@@ -43,8 +46,11 @@ jobs:
           for f in $(jq -r '.icon' claude/.claude-plugin/plugin.json) skills/rismax-recherche/SKILL.md; do
             test -f "claude/$f" || { echo "::error::missing claude/$f"; exit 1; }
           done
+          v=$(jq -r .version claude/.claude-plugin/plugin.json)
+          test "$v" != null || { echo "::error::claude/.claude-plugin/plugin.json: version missing"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: ChatGPT plugin manifest
-        id: v
+        id: cv
         working-directory: chatgpt
         run: |
           for f in .codex-plugin/plugin.json .mcp.json mcp.json plugin.json; do jq empty "$f"; done
@@ -63,15 +69,21 @@ jobs:
           done
           echo "version=$a" >> "$GITHUB_OUTPUT"
 
-  chatgpt-zip:
-    if: github.event_name == 'workflow_dispatch'
+  build:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
     needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/upload-artifact@v7
         with:
-          name: rismax-chatgpt-${{ needs.check.outputs.version }}
+          name: rismax-chatgpt-${{ needs.check.outputs.chatgpt }}
           path: chatgpt/
+          include-hidden-files: true
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rismax-claude-${{ needs.check.outputs.claude }}
+          path: claude/
           include-hidden-files: true
           if-no-files-found: error

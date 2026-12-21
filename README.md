@@ -24,6 +24,12 @@ bestätigen, kostenlos); im Repo steht kein Schlüssel.
 
 Der Skill `skills/rismax-recherche/SKILL.md` ist in beiden Plugins gleich; der Workflow prüft das.
 
+## Build
+
+Jeder Push auf `master` prüft und baut beide Plugins (Workflow `Plugins`, ohne Secrets). Im Lauf liegen die
+Artefakte `rismax-chatgpt-<version>` und `rismax-claude-<version>`; jeder Download ist das Plugin-Zip mit den Dateien
+im Wurzelverzeichnis. Pushes auf andere Branches und Pull Requests werden nur geprüft.
+
 ## Claude Code
 
 ```
@@ -36,8 +42,8 @@ Lokal testen: `claude --plugin-dir ./claude`. Prüfen: `claude plugin validate .
 
 ## ChatGPT / Codex
 
-Actions -> Plugins -> Run workflow erzeugt das Artefakt `rismax-chatgpt-<version>` (die Dateien von `chatgpt/` im
-Wurzelverzeichnis des Zips) für das OpenAI-Plugin-Dashboard. Lokal:
+Das Artefakt `rismax-chatgpt-<version>` aus dem letzten Lauf auf `master` ins OpenAI-Plugin-Dashboard hochladen.
+Lokal:
 
 ```
 cd chatgpt && zip -X -r ../rismax-chatgpt-<version>.zip .codex-plugin .mcp.json mcp.json plugin.json skills assets
