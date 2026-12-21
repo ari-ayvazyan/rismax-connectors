@@ -47,7 +47,10 @@ jq --argjson ext "$ext" "{\"\$schema\": \"https://agent-plugins.org/schemas/1.0.
 jq --argjson ext "$ext" "$common + {skills: \"./skills/\", mcpServers: \"./.mcp.json\", interface: \$ext.interface,
   extensions: {\"com.openai\": (\$ext | del(.interface))}}" "$c" > "$out/.codex-plugin/plugin.json"
 
-auth='{"com.openai": {"auth": {"type": "oauth", "client": {"mode": "dcr"}}}}'
+# OpenAI asks for the OAuth endpoints in the file even though the server publishes them (RFC 8414 metadata)
+origin=$(printf '%s' "$url" | sed -E 's#^(https://[^/]+).*#\1#')
+auth=$(jq -n --arg o "$origin" '{"com.openai": {"auth": {type: "oauth", authorizationUrl: "\($o)/oauth/authorize",
+  tokenUrl: "\($o)/oauth/token", registrationUrl: "\($o)/oauth/register", client: {mode: "dcr"}}}}')
 jq -n --arg u "$url" --argjson a "$auth" '{mcpServers: {rismax: {url: $u, extensions: $a}}}' > "$out/.mcp.json"
 jq -n --arg u "$url" --argjson a "$auth" '{"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   mcpServers: {rismax: {type: "streamable-http", url: $u, extensions: $a}}}' > "$out/mcp.json"
