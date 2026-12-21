@@ -72,7 +72,7 @@
     "commerce_description": "RISmax is free; it does not sell products or process payments."
   },
   "publication": {
-    "release_notes": "Austrian and EU law with sources: statutes in every version and word-by-word version comparison, case law and legal principles of the Austrian courts, EU regulations, directives and treaties with CJEU case law, case numbers, citation network and statistics, each with its document number and a link to the official source (RIS or EUR-Lex). Sign-in with a confirmed e-mail address (OAuth).",
+    "release_notes": "Austrian and EU law with sources: statutes in every version and word-by-word version comparison, case law and legal principles of the Austrian courts, EU regulations, directives and treaties with CJEU case law, case numbers, citation network and statistics, each with its document number and a link to the official source (RIS or EUR-Lex). New sources are added continuously. Sign-in with a confirmed e-mail address (OAuth).",
     "translations": {
       "de-DE": {
         "subtitle": "Österreichisches und EU-Recht"
