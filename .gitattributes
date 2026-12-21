@@ -1,0 +1,2 @@
+# shell scripts keep LF on every checkout (bash on Windows trips over CRLF)
+*.sh text eol=lf
