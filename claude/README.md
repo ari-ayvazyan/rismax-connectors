@@ -1,17 +1,9 @@
 # RISmax für Claude Code
 
 <!-- store:de: dieser Absatz ist auch die Beschreibung im ChatGPT-Store und im Microsoft-Paket (build-chatgpt.sh, build-microsoft.sh); Leerzeile = neuer Absatz -->
-Recherche im österreichischen Recht und im EU-Recht mit Quellen, aus den offenen Daten des RIS und von EUR-Lex.
+Österreichisches und EU-Recht mit Quellen: Gesetze in jeder Fassung, Entscheidungen der Gerichte, Folgejudikatur.
 
-Quellen: Bundes- und Landesrecht in jeder Fassung; Entscheidungen und Rechtssätze von VfGH, VwGH, OGH, OLG und LG,
-BVwG, AsylGH, LVwG, UVS, Vergabekontrolle und Datenschutzkommission; EGMR-Entscheidungen im RIS; alle geltenden
-EU-Verordnungen und -Richtlinien, AEUV, EUV und Grundrechtecharta; Rechtsprechung von EuGH und EuG samt
-Schlussanträgen. Laufend kommen weitere Quellen hinzu.
-
-Funktionen: Gesetzesstellen zu einem Stichtag, wortgenauer Fassungsvergleich, Geschäftszahlen, Zitiernetz
-(Folgejudikatur, meistzitierte Judikatur zu einer Norm), Zählungen nach Jahr, Gericht und Ausgang.
-
-Jedes Ergebnis mit Dokumentnummer und Link auf die amtliche Fassung. Keine Rechtsberatung.
+Jedes Ergebnis mit Link auf die amtliche Fassung. Keine Rechtsberatung.
 <!-- /store:de -->
 
 ## Installation
@@ -42,19 +34,9 @@ RISmax nicht gut bearbeiten kann, oder ein Vorschlag.
 ## English
 
 <!-- store:en: this paragraph is also the English translation in the ChatGPT store (build-chatgpt.sh); blank line = new paragraph -->
-Research Austrian and EU law with sources, from the official open data of the Austrian RIS and EUR-Lex.
+Austrian and EU law with sources: statutes in every version, court decisions, later case law.
 
-Sources: federal and state law in every version; decisions and legal principles (Rechtssätze) of the Constitutional
-Court (VfGH), the Supreme Administrative Court (VwGH), the Supreme Court (OGH), the higher regional and regional
-courts, the Federal Administrative Court (BVwG), the Asylum Court, the regional administrative courts (LVwG), the
-UVS tribunals, public procurement review and the Data Protection Commission; ECHR decisions held in the RIS; every
-EU regulation and directive in force, the EU treaties and the Charter; case law of the CJEU and the General Court with
-the Advocates General's opinions. New sources are added continuously.
-
-Features: statutes as in force on a given date, word-by-word comparison of versions, case numbers, citation network
-(later case law, the most cited decisions on a provision), counts by year, court and outcome.
-
-Every result carries its document number and a link to the official version. Content in German. Not legal advice.
+Every result links to the official version. Content in German. Not legal advice.
 <!-- /store:en -->
 
 Sign in via OAuth on first use.

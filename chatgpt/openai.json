@@ -11,9 +11,9 @@
       "Entscheidungen nach Jahr, Gericht und Ausgang zählen"
     ],
     "defaultPrompt": [
-      "Recherchiere österreichisches Recht zu diesem Sachverhalt mit RISmax.",
-      "Wie lautete diese Gesetzesstelle zu einem bestimmten Stichtag?",
-      "Prüfe diese Geschäftszahl und ihre Folgejudikatur."
+      "Miete mindern bei Schimmel?",
+      "Was steht in § 1096 ABGB?",
+      "Wer haftet bei Glatteis?"
     ],
     "brandColor": "#8a1c1c",
     "composerIcon": "./assets/icon.png",
