@@ -5,6 +5,7 @@
     "capabilities": [
       "Österreichisches Recht und Judikatur durchsuchen",
       "Gesetzesstellen zu einem Stichtag lesen",
+      "Kommentare und Erläuterungen des Gesetzgebers lesen",
       "Gesetzesfassungen wortgenau vergleichen",
       "Geschäftszahlen auflösen",
       "Zitate und Folgejudikatur verfolgen",
@@ -72,7 +73,7 @@
     "commerce_description": "RISmax is free; it does not sell products or process payments."
   },
   "publication": {
-    "release_notes": "Austrian and EU law with sources: statutes in every version and word-by-word version comparison, case law and legal principles of the Austrian courts, EU regulations, directives and treaties with CJEU case law, case numbers, citation network and statistics, each with its document number and a link to the official source (RIS or EUR-Lex). New sources are added continuously. Sign-in with a confirmed e-mail address (OAuth).",
+    "release_notes": "Austrian and EU law with sources: statutes in every version and word-by-word version comparison, case law and legal principles of the Austrian courts, EU regulations, directives and treaties with CJEU case law, case numbers, citation network and statistics, each with its document number and a link to the official source (RIS or EUR-Lex). New: the legislator's comments and explanations of federal acts since 1996, shown with the provision they belong to. New sources are added continuously. Sign-in with a confirmed e-mail address (OAuth).",
     "translations": {
       "en-US": {
         "subtitle": "Austrian and EU law, cited"

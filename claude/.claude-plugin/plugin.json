@@ -1,8 +1,8 @@
 {
   "name": "rismax",
   "displayName": "RISmax.at - Österr. Rechte",
-  "version": "1.73.25",
-  "description": "Österreichisches Recht mit Quellen: Bundes- und Landesrecht in jeder Fassung, Entscheidungen und Rechtssätze (VfGH, VwGH, OGH, BVwG, LVwG u. a.), EU-Recht und EuGH, Zitiernetz und Statistiken.",
+  "version": "1.73.26",
+  "description": "Österreichisches Recht mit Quellen: Bundes- und Landesrecht in jeder Fassung, Kommentare und Erläuterungen des Gesetzgebers, Entscheidungen und Rechtssätze (VfGH, VwGH, OGH, BVwG, LVwG u. a.), EU-Recht und EuGH, Zitiernetz und Statistiken.",
   "author": {
     "name": "Ari Michael Ayvazyan",
     "email": "ari@itdo.at",
@@ -17,6 +17,9 @@
     "ris",
     "judikatur",
     "gesetze",
+    "kommentare",
+    "erläuterungen",
+    "gesetzesmaterialien",
     "eu-recht",
     "legal",
     "austria"

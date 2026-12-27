@@ -1,7 +1,7 @@
 # RISmax für Claude Code
 
 <!-- store:de: dieser Absatz ist auch die Beschreibung im ChatGPT-Store und im Microsoft-Paket (build-chatgpt.sh, build-microsoft.sh); Leerzeile = neuer Absatz -->
-Österreichisches und EU-Recht mit Quellen: Gesetze in jeder Fassung, Entscheidungen der Gerichte, Folgejudikatur.
+Österreichisches und EU-Recht mit Quellen: Gesetze in jeder Fassung mit Kommentaren und Erläuterungen des Gesetzgebers, Entscheidungen der Gerichte, Folgejudikatur.
 
 Jedes Ergebnis mit Link auf die amtliche Fassung. Keine Rechtsberatung.
 <!-- /store:de -->
@@ -34,7 +34,7 @@ RISmax nicht gut bearbeiten kann, oder ein Vorschlag.
 ## English
 
 <!-- store:en: this paragraph is also the English translation in the ChatGPT store (build-chatgpt.sh); blank line = new paragraph -->
-Austrian and EU law with sources: statutes in every version, court decisions, later case law.
+Austrian and EU law with sources: statutes in every version with the legislator's comments and explanations, court decisions, later case law.
 
 Every result links to the official version. Content in German. Not legal advice.
 <!-- /store:en -->
