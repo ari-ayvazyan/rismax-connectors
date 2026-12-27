@@ -6,14 +6,9 @@
 Jedes Ergebnis mit Link auf die amtliche Fassung. Keine Rechtsberatung.
 <!-- /store:de -->
 
-## Installation
+## Verwendung
 
-```
-/plugin marketplace add ari-ayvazyan/rismax-connectors
-/plugin install rismax@rismax
-```
-
-Das Plugin verbindet den MCP-Server `https://rismax.at/mcp`. Beim ersten Werkzeugaufruf meldet sich Claude Code über
+Das Plugin verbindet den MCP-Server von rismax.at. Beim ersten Werkzeugaufruf meldet sich Claude Code über
 OAuth an: E-Mail-Adresse auf rismax.at bestätigen, kostenlos. Danach einfach eine Rechtsfrage stellen, etwa
 „Wie lautete § 21 Abs. 7 BFA-VG am 1. Mai 2019?“ oder „Welche Folgejudikatur zitiert RS0078341?“. Der Skill
 `rismax-recherche` beschreibt das Vorgehen einer Rechtsrecherche und warum es hilft, die Zitiergrundsätze und eine
@@ -29,7 +24,7 @@ RISmax nicht gut bearbeiten kann, oder ein Vorschlag.
 - An rismax.at gehen nur die Werkzeugaufrufe, die Claude sendet (etwa ein Suchbegriff, eine Geschäftszahl oder eine
   Dokumentnummer), nicht das Gespräch. Bei der Anmeldung die E-Mail-Adresse, die die Person auf rismax.at eingibt.
 - rismax.at speichert Zugriffe samt IP-Adresse höchstens 30 Tage; Einzelheiten in der
-  [Datenschutzerklärung](https://rismax.at/datenschutz).
+  Datenschutzerklärung auf rismax.at.
 
 ## English
 
@@ -47,4 +42,4 @@ such as phone numbers removed; an e-mail address for an answer stays). rismax.at
 term or case number), not the conversation, and at sign-in the e-mail address the person enters. Access logs with IP
 addresses are kept at most 30 days.
 
-- Privacy: https://rismax.at/datenschutz · Terms: https://rismax.at/nutzungsbedingungen · Support: https://rismax.at/kontakt
+Privacy policy, terms and support: see the links of this plugin or the footer of rismax.at.

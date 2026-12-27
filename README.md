@@ -1,7 +1,14 @@
 # RISmax Connectors
 
-Plugins, die KI-Assistenten mit [RISmax](https://rismax.at) verbinden. Was RISmax kann, wie man das Plugin
-installiert und welche Daten es sendet, steht in [`claude/README.md`](claude/README.md).
+Plugins, die KI-Assistenten mit [RISmax](https://rismax.at) verbinden. Was RISmax kann und welche Daten das Plugin
+sendet, steht in [`claude/README.md`](claude/README.md).
+
+## Installation in Claude Code
+
+```
+/plugin marketplace add ari-ayvazyan/rismax-connectors
+/plugin install rismax@rismax
+```
 
 ## Aufbau
 

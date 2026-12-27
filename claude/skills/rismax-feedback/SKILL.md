@@ -6,7 +6,7 @@ description: Eine Rückmeldung an RISmax weitergeben, über das Werkzeug feedbac
 # Feedback an RISmax
 
 Das Werkzeug `feedback` des RISmax-Servers nimmt Rückmeldungen für den Betreiber entgegen. Er liest sie, um
-Datenbestand und Werkzeuge zu verbessern. Wer eine Antwort möchte, schreibt seine E-Mail-Adresse in den Text. Ohne KI-App geht dasselbe über das Formular auf https://rismax.at/feedback.
+Datenbestand und Werkzeuge zu verbessern. Wer eine Antwort möchte, schreibt seine E-Mail-Adresse in den Text.
 
 ## Felder
 
@@ -31,4 +31,5 @@ am besten vor dem Senden und entscheidet, was weitergeht.
 
 Art, Text, Werkzeug und Anfrage, der Zeitpunkt, die KI-App und eine pseudonyme Kennung des Kontos. Telefonnummern,
 IBANs, Sozialversicherungsnummern und lange Ziffernfolgen entfernt der Server vor dem Speichern aus dem Text; eine
-E-Mail-Adresse bleibt, damit der Betreiber antworten kann. Einzelheiten: https://rismax.at/datenschutz
+E-Mail-Adresse bleibt, damit der Betreiber antworten kann. Einzelheiten stehen in der
+Datenschutzerklärung von RISmax.
