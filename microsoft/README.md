@@ -8,9 +8,11 @@ ausschließlich bei Microsoft gibt:
 | --- | --- |
 | `m365.json` | App-ID (GUID, bleibt für immer gleich), Kurzname für die Aktion (höchstens 20 Zeichen), Kurzbeschreibung (höchstens 80), OAuth-Registrierung |
 | `icons.mjs` | erzeugt beim Build `color.png` (192×192) und `outline.png` (32×32, weißes § auf transparent) aus `claude/.claude-plugin/icon.png` |
+| `rechercheweg.md` | der Rechercheweg mit den Werkzeugen, nur für Copilot; der Build hängt ihn an den Skill an. Er beschreibt, welcher Schritt zu welchem Ergebnis führt, und erteilt keine Befehle |
 
 Das Paket (`dist/microsoft`, gezippt) enthält `manifest.json` (App-Manifest 1.30), `declarativeAgent.json`
-(Agent-Manifest 1.9: Name, Beschreibung, Anweisungen = der Skill, Gesprächseinstiege = die ChatGPT-Beispiel-Prompts),
+(Agent-Manifest 1.9: Name, Beschreibung, Anweisungen = der Skill + `rechercheweg.md`, zusammen höchstens 8000 Zeichen, Gesprächseinstiege = die
+ChatGPT-Beispiel-Prompts, Antwortmodus „Think deeper“ als Voreinstellung, die Nutzer ändern können),
 `ai-plugin.json` (Plugin-Manifest 2.4: Runtime `RemoteMCPServer`, die Werkzeuge holt Copilot zur Laufzeit vom
 Server, `functions: []` und `run_for_functions: ["*"]`) und die beiden Icons.
 

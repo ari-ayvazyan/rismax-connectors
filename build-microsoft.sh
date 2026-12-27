@@ -3,7 +3,8 @@
 # and file it shares with the other plugins is read from where it already lives:
 #   claude/.claude-plugin/plugin.json   name, version, description, author, links; icon.png -> both app icons
 #   claude/.mcp.json                    the MCP server URL
-#   claude/skills/rismax-recherche      the agent's instructions (the skill without its front matter)
+#   claude/skills/rismax-recherche      the agent's instructions (the skill without its front matter), followed by
+#   microsoft/rechercheweg.md           the research path with the tools, for Copilot only: described, not ordered
 #   claude/README.md                    the full description (<!-- store:de --> paragraph)
 #   chatgpt/openai.json                 the conversation starters (interface.defaultPrompt) and the accent colour
 #   microsoft/m365.json                 only what Microsoft alone has: app id, short name and short description,
@@ -27,6 +28,7 @@ de=$(store de)
 [ -n "$de" ] || { echo "claude/README.md: no <!-- store:de --> paragraph" >&2; exit 1; }
 # the skill without its front matter
 instructions=$(tr -d '\r' < claude/skills/rismax-recherche/SKILL.md | awk 'NR == 1 && /^---$/ {f = 1; next} f && /^---$/ {f = 0; next} !f')
+instructions+=$'\n\n'$(tr -d '\r' < microsoft/rechercheweg.md)
 url=$(jq -r '.mcpServers.rismax.url' claude/.mcp.json)
 ref=$(jq -r '.oauth.referenceId' "$m")
 if [ -z "$ref" ]; then
@@ -68,7 +70,8 @@ jq -n --slurpfile c "$c" --slurpfile o "$o" --arg instructions "$instructions" '
     description: $c.description,
     instructions: $instructions,
     conversation_starters: [$o[0].interface.defaultPrompt[] | {text: .}],
-    actions: [{id: $c.name, file: "ai-plugin.json"}]
+    actions: [{id: $c.name, file: "ai-plugin.json"}],
+    behavior_overrides: {default_response_mode: "Think deeper"}
   }' > "$out/declarativeAgent.json"
 
 # app manifest
