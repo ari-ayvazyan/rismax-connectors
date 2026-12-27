@@ -12,7 +12,7 @@ Datenbestand und Werkzeuge zu verbessern. Wer eine Antwort möchte, schreibt sei
 
 Eine Rückmeldung geht nur mit ausdrücklichem Ja der Person an RISmax. Vor jedem Aufruf von `feedback` bekommt sie
 den vollständigen Text samt Werkzeug und Anfrage zu sehen, dazu die Frage, ob genau das an den Betreiber von RISmax
-(rismax.at) gesendet werden soll. Ohne Ja wird nichts gesendet; keine Antwort oder eine unklare Antwort ist kein Ja.
+gesendet werden soll. Ohne Ja wird nichts gesendet; keine Antwort oder eine unklare Antwort ist kein Ja.
 Das gilt für jede Rückmeldung einzeln, auch wenn ein Problem dem Modell selbst aufgefallen ist, und nach jeder
 Änderung am Text erneut.
 

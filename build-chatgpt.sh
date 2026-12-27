@@ -3,7 +3,7 @@
 #   claude/                      name, version, description, author, keywords, skill, MCP server URL,
 #                                logo (.claude-plugin/icon.png, the directory reads it there),
 #                                and in claude/README.md the store texts (<!-- store:de --> and <!-- store:en -->)
-#   links.json                   website, support, terms
+#   links.json                   website, support, privacy policy, terms
 #   chatgpt/openai.json          only what ChatGPT has and Claude does not: short description, capabilities, prompts,
 #                                category, colour, review test cases, release notes, English subtitle
 #   chatgpt/assets/icon.png      the composer icon

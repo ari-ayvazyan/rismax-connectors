@@ -2,7 +2,7 @@
 # Builds the Microsoft 365 Copilot app package: a declarative agent whose action is the RISmax MCP server. Every text
 # and file it shares with the other plugins is read from where it already lives:
 #   claude/.claude-plugin/plugin.json   name, version, description, author; icon.png -> both app icons
-#   links.json                          website, terms
+#   links.json                          website, privacy policy, terms
 #   claude/.mcp.json                    the MCP server URL
 #   claude/skills/rismax-recherche      the agent's instructions (the skill without its front matter), followed by
 #   microsoft/rechercheweg.md           the research path with the tools, for Copilot only: described, not ordered
