@@ -39,7 +39,7 @@ jobs:
             || { echo "::error::claude/.mcp.json: server URL must be https://rismax.at/mcp (OAuth sign-in, no key)"; exit 1; }
           test "$(jq -r .name claude/.claude-plugin/plugin.json)" = "$(jq -r '.plugins[0].name' .claude-plugin/marketplace.json)" \
             || { echo "::error::plugin name differs between plugin.json and marketplace.json"; exit 1; }
-          for f in $(jq -r '.icon' claude/.claude-plugin/plugin.json) skills/rismax-recherche/SKILL.md README.md; do
+          for f in .claude-plugin/icon.png skills/rismax-recherche/SKILL.md README.md; do
             test -f "claude/$f" || { echo "::error::missing claude/$f"; exit 1; }
           done
           v=$(jq -r .version claude/.claude-plugin/plugin.json)
