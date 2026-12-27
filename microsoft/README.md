@@ -17,7 +17,7 @@ Server, `functions: []` und `run_for_functions: ["*"]`) und die beiden Icons.
 ## Einmalig: OAuth-Registrierung
 
 **Angelegt am 27.12.2026** im Teams Developer Portal des itdo-Tenants (statischer Weg unten), Name `RISmax`. Die Seite
-öffnet sich nur mit einer zugewiesenen Lizenz, die Teams enthält (Business Basic genügt); ohne sie meldet sie „The
+öffnet sich erst, wenn der Tenant ein Abo mit Teams hat (Business Basic genügt, auch der Testmonat); ohne meldet sie „The
 dependent service could not complete the request“.
 
 Copilot meldet sich mit OAuth bei rismax.at an. Das Plugin-Manifest nennt dafür nur die ID einer
