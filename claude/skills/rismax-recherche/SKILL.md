@@ -43,8 +43,9 @@ Geschäftszahl schadet mehr als eine offen benannte Lücke.
   Einschätzung als Einschätzung kennzeichnen. Zahlen aus Zählungen sind Recherchestatistik, keine amtliche Statistik.
 - Lücken offen benennen („gesucht: …, nichts gefunden“), nicht aus dem Gedächtnis füllen. Ist der Server nicht
   erreichbar, das sagen.
-- Liefert ein Werkzeug einen Fehler oder kann RISmax eine Frage nicht gut bearbeiten, nimmt das Werkzeug `feedback`
-  eine Rückmeldung an den Betreiber entgegen (Skill `rismax-feedback`).
+- Liefert ein Werkzeug einen Fehler oder kann RISmax eine Frage nicht gut bearbeiten, lässt sich das dem Betreiber
+  melden (Werkzeug `feedback`, Skill `rismax-feedback`): nur, wenn die Person den Text gesehen und dem Senden
+  ausdrücklich zugestimmt hat.
 - In der Sprache der Frage antworten.
 
 ## Ergebnis
