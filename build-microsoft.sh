@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds the Microsoft 365 Copilot app package: a declarative agent whose action is the RISmax MCP server. Every text
 # and file it shares with the other plugins is read from where it already lives:
-#   claude/.claude-plugin/plugin.json   name, version, description, author, links; icon.png -> both app icons
+#   claude/.claude-plugin/plugin.json   name, version, description, author; icon.png -> both app icons
+#   links.json                          website, privacy policy, terms
 #   claude/.mcp.json                    the MCP server URL
 #   claude/skills/rismax-recherche      the agent's instructions (the skill without its front matter), followed by
 #   microsoft/rechercheweg.md           the research path with the tools, for Copilot only: described, not ordered
@@ -15,7 +16,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 out=${1:-dist/microsoft}
-c=claude/.claude-plugin/plugin.json
+# the links live outside the Claude plugin: its directory refuses text updates of a plugin whose plugin.json has web addresses
+c=$(mktemp)
+trap 'rm -f "$c"' EXIT
+jq -s '.[0] * .[1]' claude/.claude-plugin/plugin.json links.json > "$c"
 o=chatgpt/openai.json
 m=microsoft/m365.json
 

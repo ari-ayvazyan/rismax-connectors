@@ -17,7 +17,8 @@ Agent für Microsoft 365 Copilot werden daraus gebaut, damit keines mit veraltet
 
 | Pfad | Inhalt |
 | --- | --- |
-| [`claude/`](claude) | das Claude-Code-Plugin und die Quelle für alle: Name, Version, Beschreibung, Autor, Links, Keywords (`.claude-plugin/plugin.json`), MCP-Server (`.mcp.json`), Skill, Logo (`.claude-plugin/icon.png`); in `README.md` die Store-Texte (Absätze `<!-- store:de -->` und `<!-- store:en -->`) |
+| [`claude/`](claude) | das Claude-Code-Plugin und die Quelle für alle: Name, Version, Beschreibung, Autor, Keywords (`.claude-plugin/plugin.json`), MCP-Server (`.mcp.json`), Skill, Logo (`.claude-plugin/icon.png`); in `README.md` die Store-Texte (Absätze `<!-- store:de -->` und `<!-- store:en -->`) |
+| [`links.json`](links.json) | Website, Doku, Support, Datenschutz, Nutzungsbedingungen für die Pakete von ChatGPT und Microsoft; nicht in `plugin.json`, weil das Plugin-Verzeichnis von Anthropic Textänderungen an Plugins mit Webadressen ablehnt |
 | [`chatgpt/`](chatgpt) | nur, was es ausschließlich bei ChatGPT gibt: `openai.json` (Kurzbeschreibung, Fähigkeiten, Beispiel-Prompts, Kategorie, Farbe, Testfälle für die Prüfung, Release Notes, deutscher Untertitel) und `assets/icon.png` |
 | [`build-chatgpt.sh`](build-chatgpt.sh) | baut aus beiden das ChatGPT/Codex-Plugin nach `dist/chatgpt` |
 | [`microsoft/`](microsoft) | nur, was es ausschließlich bei Microsoft gibt: `m365.json` (App-ID, Kurzname, Kurzbeschreibung, OAuth-Registrierung), `rechercheweg.md` (Rechercheweg für Copilot) und `icons.mjs` (die zwei App-Icons aus dem Logo); Einrichtung, Test und Veröffentlichung in [`microsoft/README.md`](microsoft/README.md) |
