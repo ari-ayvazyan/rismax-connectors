@@ -3,8 +3,8 @@
   "nameForHuman": "RISmax",
   "shortDescription": "Österreichisches Recht und EU-Recht mit Quellen aus RIS und EUR-Lex",
   "oauth": {
-    "referenceId": "",
-    "clientId": "Y3x7InIiOlsiaHR0cHM6Ly90ZWFtcy5taWNyb3NvZnQuY29tL2FwaS9wbGF0Zm9ybS92MS4wL29BdXRoUmVkaXJlY3QiXX0.6818a1f04a8c6db3b9209fe386f004f3",
+    "referenceId": "YzFiNGI4ZTEtMmUxMC00NTcxLTkwODYtNGMwMzEwZGMwMjY5IyMyMTQwMDdlNy1jYmMzLTRkNjgtOWYxYi03MGYxYTY5OWY1MTQ=",
+    "clientId": "Y3x7Im0iOiJjbGllbnRfc2VjcmV0X3Bvc3QiLCJyIjpbImh0dHBzOi8vdGVhbXMubWljcm9zb2Z0LmNvbS9hcGkvcGxhdGZvcm0vdjEuMC9vQXV0aFJlZGlyZWN0Il19.37d753d5121d35dbd96b3f3485c0143e",
     "authorizationUrl": "https://rismax.at/oauth/authorize",
     "tokenUrl": "https://rismax.at/oauth/token",
     "scope": "rismax"

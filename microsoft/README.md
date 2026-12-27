@@ -16,6 +16,10 @@ Server, `functions: []` und `run_for_functions: ["*"]`) und die beiden Icons.
 
 ## Einmalig: OAuth-Registrierung
 
+**Angelegt am 27.12.2026** im Teams Developer Portal des itdo-Tenants (statischer Weg unten), Name `RISmax`. Die Seite
+öffnet sich nur mit einer zugewiesenen Lizenz, die Teams enthält (Business Basic genügt); ohne sie meldet sie „The
+dependent service could not complete the request“.
+
 Copilot meldet sich mit OAuth bei rismax.at an. Das Plugin-Manifest nennt dafür nur die ID einer
 OAuth-Konfiguration (`reference_id`), die im Microsoft-Konto des Herausgebers liegt; Client-Daten und Tokens
 speichert Microsoft selbst. Die ID ist kein Geheimnis und kommt nach dem Anlegen in `m365.json` unter
@@ -43,10 +47,12 @@ New OAuth client registration**:
 - Registration name: `RISmax`; Base URL: `https://rismax.at/mcp`
 - Restrict usage by org: **Any Microsoft 365 organization** (für einen öffentlichen Agenten)
 - Restrict usage by app: **Any Teams app** (an eine App-ID gebunden scheitern laut Doku alle Aufrufe mit 404)
-- Client ID: `oauth.clientId` aus `m365.json` (ein öffentlicher Client für Microsofts Rücksprungadresse
-  `https://teams.microsoft.com/api/platform/v1.0/oAuthRedirect`, von `https://rismax.at/oauth/register`)
-- Client secret: dieser Client ist öffentlich (PKCE), rismax.at prüft kein Secret. Verlangt das Formular eines,
-  irgendeinen Wert eintragen; er schützt nichts und gehört nicht in dieses Repo.
+- Client ID: `oauth.clientId` aus `m365.json`, ein Client mit Secret (`client_secret_post`) für Microsofts Rücksprungadresse
+  `https://teams.microsoft.com/api/platform/v1.0/oAuthRedirect`, von `https://rismax.at/oauth/register`
+- Client secret: das Secret aus derselben Registrierung. rismax.at prüft es, ein Platzhalter scheitert mit 401. Es
+  steht nur im Developer Portal und gehört nicht in dieses Repo; geht es verloren, einen neuen Client registrieren und
+  Client ID und Secret im Portal ersetzen (die `reference_id` bleibt).
+- Client password authentication method: Request body parameters
 - Authorization endpoint: `https://rismax.at/oauth/authorize`; Token endpoint und Refresh endpoint:
   `https://rismax.at/oauth/token`; Scope: `rismax`; PKCE: an
 
