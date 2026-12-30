@@ -5,12 +5,14 @@
 #   claude/.mcp.json                    the MCP server URL
 #   claude/skills/rismax-recherche      the agent's instructions (the skill without its front matter), followed by
 #   microsoft/rechercheweg.md           the research path with the tools, for Copilot only: described, not ordered
-#   claude/README.md                    the full description (<!-- store:de --> paragraph)
+#   claude/README.md                    the start of the full description (<!-- store:de --> / <!-- store:en --> paragraphs)
+#   microsoft/store.md                  the rest of it, for Microsoft only: audience, products, limitations, links
 #   chatgpt/openai.json                 the conversation starters (interface.defaultPrompt) and the accent colour
-#   microsoft/m365.json                 only what Microsoft alone has: app id, short name and short description,
+#   microsoft/m365.json                 only what Microsoft alone has: app id, short name, short descriptions,
 #                                       the OAuth configuration id (reference_id) and the registration data
 # Output: <out> (default dist/microsoft) with manifest.json, declarativeAgent.json, ai-plugin.json, color.png,
-# outline.png; zip its contents for upload (Agents Toolkit / WIQD / Teams admin center / Partner Center).
+# outline.png, en.json (the English strings; the manifest itself is German); zip its contents for upload (Agents Toolkit / WIQD / Teams admin center / Partner Center).
+# Next to it <out>-store with de.html and en.html: the same full descriptions as HTML, to paste into Partner Center.
 # Needs bash, jq and node. Checks Microsoft's length limits and fails on a violation.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -24,8 +26,16 @@ store() {
   tr -d '\r' < claude/README.md | awk -v s="<!-- store:$1" -v e="<!-- /store:$1 -->" \
     'index($0, e) == 1 {p = 0} p && $0 == "" {sep = "\n\n"; next} p {printf "%s%s", sep, $0; sep = " "} index($0, s) == 1 {p = 1}'
 }
-de=$(store de)
-[ -n "$de" ] || { echo "claude/README.md: no <!-- store:de --> paragraph" >&2; exit 1; }
+# the paragraphs for Microsoft only: lines stay as they are
+extra() {
+  tr -d '\r' < microsoft/store.md | awk -v s="<!-- store:$1 -->" -v e="<!-- /store:$1 -->" '$0 == e {p = 0} p {print} $0 == s {p = 1}'
+}
+for l in de en; do
+  [ -n "$(store $l)" ] || { echo "claude/README.md: no <!-- store:$l --> paragraph" >&2; exit 1; }
+  [ -n "$(extra $l)" ] || { echo "microsoft/store.md: no <!-- store:$l --> paragraph" >&2; exit 1; }
+done
+de=$(store de)$'\n\n'$(extra de)
+en=$(store en)$'\n\n'$(extra en)
 # the skill without its front matter
 instructions=$(tr -d '\r' < claude/skills/rismax-recherche/SKILL.md | awk 'NR == 1 && /^---$/ {f = 1; next} f && /^---$/ {f = 0; next} !f')
 instructions+=$'\n\n'$(tr -d '\r' < microsoft/rechercheweg.md)
@@ -36,8 +46,8 @@ if [ -z "$ref" ]; then
   echo "         until the OAuth registration exists (see microsoft/README.md)" >&2
 fi
 
-rm -rf "$out"
-mkdir -p "$out"
+rm -rf "$out" "$out-store"
+mkdir -p "$out" "$out-store"
 node microsoft/icons.mjs claude/.claude-plugin/icon.png "$out"
 
 # plugin manifest v2.4: the MCP server as the agent's action, tools discovered at run time (functions [] and "*")
@@ -91,8 +101,32 @@ jq -n --slurpfile c "$c" --slurpfile o "$o" --slurpfile m "$m" --arg de "$de" '
     description: {short: $m.shortDescription, full: $de},
     icons: {color: "color.png", outline: "outline.png"},
     accentColor: $o[0].interface.brandColor,
+    localizationInfo: {defaultLanguageTag: "de", additionalLanguages: [{languageTag: "en", file: "en.json"}]},
     copilotAgents: {declarativeAgents: [{id: $c.name, file: "declarativeAgent.json"}]}
   }' > "$out/manifest.json"
+
+# the English strings of the app manifest (Partner Center warns about the schema address without /en-us/)
+jq -n --slurpfile c "$c" --slurpfile m "$m" --arg en "$en" '
+  ($c[0]) as $c | ($m[0]) as $m | {
+    "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.30/MicrosoftTeams.Localization.schema.json",
+    "name.short": $c.displayName,
+    "name.full": $c.displayName,
+    "description.short": $m.shortDescriptionEn,
+    "description.full": $en
+  }' > "$out/en.json"
+
+# the full descriptions as HTML for Partner Center (paragraphs, lists, links), the same text as in the package
+html() {
+  jq -rn --arg t "$1" '
+    def esc: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;")
+      | gsub("(?<u>https://[^ ]+)"; "<a href=\"\(.u)\">\(.u)</a>");
+    [$t | split("\n\n")[] | split("\n")
+      | (map(select(startswith("- ") | not) | "<p>\(esc)</p>") | join("")) as $p
+      | (map(select(startswith("- ")) | "<li>\(.[2:] | esc)</li>") | join("")) as $li
+      | $p + (if $li == "" then "" else "<ul>\($li)</ul>" end)] | join("")'
+}
+html "$de" > "$out-store/de.html"
+html "$en" > "$out-store/en.html"
 
 # Microsoft's limits (app manifest 1.30, declarative agent 1.9, plugin manifest 2.4)
 fail=0
@@ -105,6 +139,10 @@ limit manifest.json .name.short 30
 limit manifest.json .name.full 100
 limit manifest.json .description.short 80
 limit manifest.json .description.full 4000
+limit en.json '."name.short"' 30
+limit en.json '."name.full"' 100
+limit en.json '."description.short"' 80
+limit en.json '."description.full"' 4000
 limit declarativeAgent.json .name 100
 limit declarativeAgent.json .description 1000
 limit declarativeAgent.json .instructions 8000

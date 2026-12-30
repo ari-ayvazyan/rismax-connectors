@@ -6,7 +6,8 @@ ausschließlich bei Microsoft gibt:
 
 | Datei | Inhalt |
 | --- | --- |
-| `m365.json` | App-ID (GUID, bleibt für immer gleich), Kurzname für die Aktion (höchstens 20 Zeichen), Kurzbeschreibung (höchstens 80), OAuth-Registrierung |
+| `m365.json` | App-ID (GUID, bleibt für immer gleich), Kurzname für die Aktion (höchstens 20 Zeichen), Kurzbeschreibung deutsch und englisch (höchstens 80), OAuth-Registrierung |
+| `store.md` | die Store-Texte nur für Microsoft, deutsch und englisch: Zielgruppe, unterstützte Produkte, Voraussetzungen, Einschränkungen, Links; der Build hängt sie an die gemeinsamen Store-Absätze an |
 | `icons.mjs` | erzeugt beim Build `color.png` (192×192) und `outline.png` (32×32, weißes § auf transparent) aus `claude/.claude-plugin/icon.png` |
 | `rechercheweg.md` | der Rechercheweg mit den Werkzeugen, nur für Copilot; der Build hängt ihn an den Skill an. Er beschreibt, welcher Schritt zu welchem Ergebnis führt, und erteilt keine Befehle |
 
@@ -14,7 +15,9 @@ Das Paket (`dist/microsoft`, gezippt) enthält `manifest.json` (App-Manifest 1.3
 (Agent-Manifest 1.9: Name, Beschreibung, Anweisungen = der Skill + `rechercheweg.md`, zusammen höchstens 8000 Zeichen, Gesprächseinstiege = die
 ChatGPT-Beispiel-Prompts, Antwortmodus „Think deeper“ als Voreinstellung, die Nutzer ändern können),
 `ai-plugin.json` (Plugin-Manifest 2.4: Runtime `RemoteMCPServer`, die Werkzeuge holt Copilot zur Laufzeit vom
-Server, `functions: []` und `run_for_functions: ["*"]`) und die beiden Icons.
+Server, `functions: []` und `run_for_functions: ["*"]`), `en.json` (die englischen Texte; `localizationInfo` im Manifest:
+Standardsprache `de`, dazu `en`) und die beiden Icons. Name, Beschreibung und Gesprächseinstiege des Agenten selbst sind nur
+deutsch. Neben dem Paket liegen in `dist/microsoft-store/` `de.html` und `en.html`, die Beschreibungen für Partner Center.
 
 ## Einmalig: OAuth-Registrierung
 
@@ -77,7 +80,9 @@ Microsofts Work IQ Dev Tools: `wiqd agent validate --mode package --package-file
 
 - **Eine Organisation:** das Zip im Microsoft 365 Admin Center bzw. Teams Admin Center hochladen (Organisationskatalog).
 - **Öffentlich (Microsoft Marketplace / Agent Store):** über Partner Center, Angebotstyp „Microsoft 365- und
-  Copilot-Programm“, mit verifiziertem Herausgeberkonto; vorher das genaue Zip mit `wiqd` validieren. Jede
+  Copilot-Programm“, mit verifiziertem Herausgeberkonto; vorher das genaue Zip mit `wiqd` validieren. Die Listings (Deutsch und Englisch)
+  bekommen als Zusammenfassung die Kurzbeschreibung und als Beschreibung `dist/microsoft-store/<sprache>.html`: Texte in
+  Paket und Partner Center müssen gleich sein, und die Sprachen dort dieselben wie im Manifest. Jede
   Organisation installiert den Agenten danach selbst, die Nutzer melden sich bei rismax.at an.
 
 Neue Versionen: `version` in `claude/.claude-plugin/plugin.json` erhöhen (gilt für alle Plugins); das Zip des Releases

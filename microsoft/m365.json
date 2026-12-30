@@ -2,6 +2,7 @@
   "appId": "8c2dd8ff-73ec-4d4b-9be8-ae77ca34de60",
   "nameForHuman": "RISmax",
   "shortDescription": "Österreichisches Recht und EU-Recht mit Quellen aus RIS und EUR-Lex",
+  "shortDescriptionEn": "Austrian and EU law with sources from RIS and EUR-Lex",
   "oauth": {
     "referenceId": "YzFiNGI4ZTEtMmUxMC00NTcxLTkwODYtNGMwMzEwZGMwMjY5IyMyMTQwMDdlNy1jYmMzLTRkNjgtOWYxYi03MGYxYTY5OWY1MTQ=",
     "clientId": "Y3x7Im0iOiJjbGllbnRfc2VjcmV0X3Bvc3QiLCJyIjpbImh0dHBzOi8vdGVhbXMubWljcm9zb2Z0LmNvbS9hcGkvcGxhdGZvcm0vdjEuMC9vQXV0aFJlZGlyZWN0Il19.37d753d5121d35dbd96b3f3485c0143e",
