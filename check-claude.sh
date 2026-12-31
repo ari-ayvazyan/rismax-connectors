@@ -31,6 +31,9 @@ found() { # $1 what, $2 pattern, $3 file name
   if hit=$(grep -niE -- "$2" | cut -c1-160); then err "$3: $1 the directory objects to: $hit"; fi
 }
 found "address" "$address" "$m" < <(jq 'del(.privacyPolicyUrl, .author.email, .icon)' "$m")
+for f in "$p"/skills/*/SKILL.md; do
+  grep -qE '^description: ".*"\s*$' "$f" || err "$f: put the description in double quotes (a colon in it breaks the YAML)"
+done
 while IFS= read -r f; do
   found "address" "$address" "$f" < "$f"
   found "command or code" "$command" "$f" < "$f"

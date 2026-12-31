@@ -33,9 +33,9 @@ Agent für Microsoft 365 Copilot werden daraus gebaut, damit keines mit veraltet
    `release_notes` in `chatgpt/openai.json` anpassen, auf `main` pushen. Der Workflow `Plugins` legt das Release
    `v<version>` mit den Zips für ChatGPT und Microsoft an (Microsoft erst mit OAuth-Registrierung; einmal je Version).
 2. Claude: den Workflow `Claude release` auf `main` von Hand starten. Er prüft das Plugin, legt `claude-v<version>` an
-   und verschiebt den Tag `claude-release` auf diesen Commit.
+   und zieht den Branch `claude-release` auf diesen Commit vor. Nur der Workflow schreibt auf diesen Branch.
 
-Das Verzeichnis von Anthropic folgt dem Tag `claude-release`, nicht `main`: ein Push allein erreicht es nicht. Name, Titel
+Das Verzeichnis von Anthropic folgt dem Branch `claude-release`, nicht `main`: ein Push auf `main` erreicht es nicht. Name, Titel
 und Autor müssen bleiben, wie sie im Eintrag stehen; Webadressen (außer dem Datenschutz-Link), Codeblöcke und Befehle
 gehören nicht in das Claude-Plugin, sonst lehnt das Verzeichnis jede spätere Textänderung ab. Solange ein Appeal zu
 diesem Eintrag offen ist, keine neue Version veröffentlichen.

@@ -1,6 +1,6 @@
 ---
 name: rismax-feedback
-description: Eine Rückmeldung an RISmax weitergeben, über das Werkzeug feedback des RISmax-Servers: einen Fehler, eine Frage, die RISmax nicht gut bearbeiten konnte, oder einen Vorschlag. Passt, wenn die Person RISmax Feedback geben möchte oder ein RISmax-Werkzeug nicht das Erwartete geliefert hat.
+description: "Eine Rückmeldung an RISmax weitergeben, über das Werkzeug feedback des RISmax-Servers: einen Fehler, eine Frage, die RISmax nicht gut bearbeiten konnte, oder einen Vorschlag. Passt, wenn die Person RISmax Feedback geben möchte oder ein RISmax-Werkzeug nicht das Erwartete geliefert hat."
 ---
 
 # Feedback an RISmax

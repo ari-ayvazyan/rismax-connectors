@@ -1,6 +1,6 @@
 ---
 name: rismax-recherche
-description: Österreichisches Recht und EU-Recht mit RISmax recherchieren, mit Quellen. Verwenden, sobald eine Frage österreichisches Recht, EU-Recht, Gerichtsentscheidungen oder konkrete Fundstellen betrifft (Gesetzesstelle, Fassung zu einem Stichtag, Geschäftszahl, RS-Nummer, Dokumentnummer, Folgejudikatur, Zahl der Entscheidungen).
+description: "Österreichisches Recht und EU-Recht mit RISmax recherchieren, mit Quellen. Verwenden, sobald eine Frage österreichisches Recht, EU-Recht, Gerichtsentscheidungen oder konkrete Fundstellen betrifft (Gesetzesstelle, Fassung zu einem Stichtag, Geschäftszahl, RS-Nummer, Dokumentnummer, Folgejudikatur, Zahl der Entscheidungen)."
 ---
 
 # RISmax-Recherche
