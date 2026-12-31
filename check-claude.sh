@@ -21,6 +21,9 @@ err() { echo "${GITHUB_ACTIONS:+::error::}$1" >&2; fail=1; }
 
 jq -e '.version | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")' "$m" >/dev/null || err "$m: version must be x.y.z"
 [ "$(jq -r .privacyPolicyUrl "$m")" = https://rismax.at/datenschutz ] || err "$m: privacyPolicyUrl missing"
+# the server learns the plugin's version from this header
+v=$(jq -r .version "$m")
+[ "$(jq -r '.mcpServers.rismax.headers["X-RISmax-Source"]' "$p/.mcp.json")" = "claude-plugin/$v" ] || err "$p/.mcp.json: X-RISmax-Source must be claude-plugin/$v"
 jq -e '.description | length <= 200' "$m" >/dev/null || err "$m: description longer than 200 characters"
 
 address='https?://|www\.|[a-z0-9-]+\.(at|com|org|net|io|eu|dev|app|ai|md|sh|json)([^a-z]|$)'

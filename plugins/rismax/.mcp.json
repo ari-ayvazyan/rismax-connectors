@@ -2,7 +2,10 @@
   "mcpServers": {
     "rismax": {
       "type": "http",
-      "url": "https://rismax.at/mcp"
+      "url": "https://rismax.at/mcp",
+      "headers": {
+        "X-RISmax-Source": "claude-plugin/2.63.1"
+      }
     }
   }
 }

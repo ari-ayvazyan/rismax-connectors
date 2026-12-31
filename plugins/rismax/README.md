@@ -57,7 +57,7 @@ nach einem ausdrücklichen Ja.
   (Text, Werkzeug und Anfrage), nur nach ausdrücklicher Zustimmung zum gezeigten Text. Telefonnummern und ähnliche
   Kennungen entfernt der Server; eine E-Mail-Adresse für eine Antwort bleibt.
 - An rismax.at gehen nur die Werkzeugaufrufe, die Claude sendet (etwa ein Suchbegriff, eine Geschäftszahl oder eine
-  Dokumentnummer), nicht das Gespräch. Bei der Anmeldung die E-Mail-Adresse, die die Person auf rismax.at eingibt.
+  Dokumentnummer) und die Version dieses Plugins, damit RISmax auf eine neue Version hinweisen kann, nicht das Gespräch. Bei der Anmeldung die E-Mail-Adresse, die die Person auf rismax.at eingibt.
 - rismax.at speichert Zugriffe samt IP-Adresse höchstens 30 Tage; Einzelheiten in der Datenschutzerklärung.
 
 ## English
@@ -87,5 +87,5 @@ What it contains and sends: two skills (text) and the address of a remote MCP se
 changes. Every tool only reads public legal data, except `feedback`, which stores a note for the operator (text, tool
 and query) and is sent only after the person has seen it and said yes. Identifiers such as phone numbers are removed;
 an e-mail address for an answer stays. rismax.at receives only the tool calls Claude makes (e.g. a search term or case
-number), not the conversation, and at sign-in the e-mail address the person enters. Access logs with IP addresses are
+number) and the version of this plugin, so RISmax can point to a newer one, not the conversation, and at sign-in the e-mail address the person enters. Access logs with IP addresses are
 kept at most 30 days.
