@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Builds the Microsoft 365 Copilot app package: a declarative agent whose action is the RISmax MCP server. Every text
 # and file it shares with the other plugins is read from where it already lives:
-#   plugins/claude/.claude-plugin/plugin.json   name, version, description, author; icon.png -> both app icons
+#   plugins/rismax-claude/.claude-plugin/plugin.json   name, version, description, author; icon.png -> both app icons
 #   store.json                          title and links that the Claude plugin leaves out
-#   plugins/claude/.mcp.json                    the MCP server URL
-#   plugins/claude/skills/rismax-recherche      the agent's instructions (the skill without its front matter), followed by
+#   plugins/rismax-claude/.mcp.json                    the MCP server URL
+#   plugins/rismax-claude/skills/rismax-recherche      the agent's instructions (the skill without its front matter), followed by
 #   microsoft/rechercheweg.md           the research path with the tools, for Copilot only: described, not ordered
-#   plugins/claude/README.md                    the start of the full description (<!-- store:de --> / <!-- store:en --> paragraphs)
+#   plugins/rismax-claude/README.md                    the start of the full description (<!-- store:de --> / <!-- store:en --> paragraphs)
 #   microsoft/store.md                  the rest of it, for Microsoft only: audience, products, limitations, links
 #   chatgpt/openai.json                 the conversation starters (interface.defaultPrompt) and the accent colour
 #   microsoft/m365.json                 only what Microsoft alone has: app id, short name, short descriptions,
@@ -21,13 +21,13 @@ out=${1:-dist/microsoft}
 # the shared manifest: the Claude plugin's plus store.json (title and links the Claude plugin leaves out)
 c=$(mktemp)
 trap 'rm -f "$c"' EXIT
-jq -s '.[0] * .[1]' plugins/claude/.claude-plugin/plugin.json store.json > "$c"
+jq -s '.[0] * .[1]' plugins/rismax-claude/.claude-plugin/plugin.json store.json > "$c"
 o=chatgpt/openai.json
 m=microsoft/m365.json
 
-# a store paragraph of plugins/claude/README.md (same as build-chatgpt.sh)
+# a store paragraph of plugins/rismax-claude/README.md (same as build-chatgpt.sh)
 store() {
-  tr -d '\r' < plugins/claude/README.md | awk -v s="<!-- store:$1" -v e="<!-- /store:$1 -->" \
+  tr -d '\r' < plugins/rismax-claude/README.md | awk -v s="<!-- store:$1" -v e="<!-- /store:$1 -->" \
     'index($0, e) == 1 {p = 0} p && $0 == "" {sep = "\n\n"; next} p {printf "%s%s", sep, $0; sep = " "} index($0, s) == 1 {p = 1}'
 }
 # the paragraphs for Microsoft only: lines stay as they are
@@ -35,15 +35,15 @@ extra() {
   tr -d '\r' < microsoft/store.md | awk -v s="<!-- store:$1 -->" -v e="<!-- /store:$1 -->" '$0 == e {p = 0} p {print} $0 == s {p = 1}'
 }
 for l in de en; do
-  [ -n "$(store $l)" ] || { echo "plugins/claude/README.md: no <!-- store:$l --> paragraph" >&2; exit 1; }
+  [ -n "$(store $l)" ] || { echo "plugins/rismax-claude/README.md: no <!-- store:$l --> paragraph" >&2; exit 1; }
   [ -n "$(extra $l)" ] || { echo "microsoft/store.md: no <!-- store:$l --> paragraph" >&2; exit 1; }
 done
 de=$(store de)$'\n\n'$(extra de)
 en=$(store en)$'\n\n'$(extra en)
 # the skill without its front matter
-instructions=$(tr -d '\r' < plugins/claude/skills/rismax-recherche/SKILL.md | awk 'NR == 1 && /^---$/ {f = 1; next} f && /^---$/ {f = 0; next} !f')
+instructions=$(tr -d '\r' < plugins/rismax-claude/skills/rismax-recherche/SKILL.md | awk 'NR == 1 && /^---$/ {f = 1; next} f && /^---$/ {f = 0; next} !f')
 instructions+=$'\n\n'$(tr -d '\r' < microsoft/rechercheweg.md)
-url=$(jq -r '.mcpServers.rismax.url' plugins/claude/.mcp.json)
+url=$(jq -r '.mcpServers.RISmax.url' plugins/rismax-claude/.mcp.json)
 ref=$(jq -r '.oauth.referenceId' "$m")
 if [ -z "$ref" ]; then
   echo "warning: microsoft/m365.json oauth.referenceId is empty: the package builds, but the action cannot sign in" >&2
@@ -52,7 +52,7 @@ fi
 
 rm -rf "$out" "$out-store"
 mkdir -p "$out" "$out-store"
-node microsoft/icons.mjs plugins/claude/.claude-plugin/icon.png "$out"
+node microsoft/icons.mjs plugins/rismax-claude/.claude-plugin/icon.png "$out"
 
 # plugin manifest v2.4: the MCP server as the agent's action, tools discovered at run time (functions [] and "*")
 jq -n --slurpfile c "$c" --slurpfile m "$m" --arg url "$url" --arg ref "$ref" '

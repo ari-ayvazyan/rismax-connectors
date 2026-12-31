@@ -8,7 +8,7 @@
 # sent to. Needs bash, jq and grep.
 set -euo pipefail
 cd "$(dirname "$0")"
-p=plugins/claude
+p=plugins/rismax-claude
 m=$p/.claude-plugin/plugin.json
 fail=0
 err() { echo "${GITHUB_ACTIONS:+::error::}$1" >&2; fail=1; }
@@ -21,6 +21,12 @@ err() { echo "${GITHUB_ACTIONS:+::error::}$1" >&2; fail=1; }
 
 jq -e '.version | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")' "$m" >/dev/null || err "$m: version must be x.y.z"
 [ "$(jq -r .privacyPolicyUrl "$m")" = https://rismax.at/datenschutz ] || err "$m: privacyPolicyUrl missing"
+# the key is the name people see under "Connectors"; the directory refuses any later change of the server entry
+[ "$(jq -cS .mcpServers "$p/.mcp.json")" = '{"RISmax":{"type":"http","url":"https://rismax.at/mcp"}}' ] \
+  || err "$p/.mcp.json: the server entry must stay as it is in the listing"
+# the store shows only an icon uploaded in the portal (square, 512 to 2048 px); the file here is the same picture
+side=$(od -An -tu1 -j16 -N8 "$p/.claude-plugin/icon.png" | awk '{print $3*256+$4, $7*256+$8}')
+[ "$side" = "1024 1024" ] || err "$p/.claude-plugin/icon.png: must be 1024 x 1024 px, is $side"
 # claude.ai refuses header names it has not approved, and then nobody can connect in chat (2.63.1)
 jq -e '[.mcpServers[] | has("headers")] | any | not' "$p/.mcp.json" >/dev/null || err "$p/.mcp.json: no headers, claude.ai refuses unknown names"
 jq -e '.description | length <= 200' "$m" >/dev/null || err "$m: description longer than 200 characters"

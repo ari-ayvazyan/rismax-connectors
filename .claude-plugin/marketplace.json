@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "rismax",
-      "source": "./plugins/claude"
+      "source": "./plugins/rismax-claude"
     }
   ]
 }

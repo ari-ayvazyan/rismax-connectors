@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the ChatGPT/Codex plugin from the Claude plugin, so every shared text and file exists once in this repo:
-#   plugins/claude/              name, version, description, author, keywords, skills, MCP server URL,
+#   plugins/rismax-claude/              name, version, description, author, keywords, skills, MCP server URL,
 #                                logo (.claude-plugin/icon.png, the directory reads it there),
 #                                and in its README.md the store texts (<!-- store:de --> and <!-- store:en -->)
 #   store.json                   title and links that the Claude plugin leaves out (check-claude.sh says why)
@@ -15,25 +15,25 @@ out=${1:-dist/chatgpt}
 # the shared manifest: the Claude plugin's plus store.json (title and links the Claude plugin leaves out)
 c=$(mktemp)
 trap 'rm -f "$c"' EXIT
-jq -s '.[0] * .[1]' plugins/claude/.claude-plugin/plugin.json store.json > "$c"
+jq -s '.[0] * .[1]' plugins/rismax-claude/.claude-plugin/plugin.json store.json > "$c"
 o=chatgpt/openai.json
 
-# a store paragraph of plugins/claude/README.md: the lines between <!-- store:X ... --> and <!-- /store:X -->, joined
+# a store paragraph of plugins/rismax-claude/README.md: the lines between <!-- store:X ... --> and <!-- /store:X -->, joined
 store() {
   local t
-  t=$(tr -d '\r' < plugins/claude/README.md | awk -v s="<!-- store:$1" -v e="<!-- /store:$1 -->" \
+  t=$(tr -d '\r' < plugins/rismax-claude/README.md | awk -v s="<!-- store:$1" -v e="<!-- /store:$1 -->" \
     'index($0, e) == 1 {p = 0} p && $0 == "" {sep = "\n\n"; next} p {printf "%s%s", sep, $0; sep = " "} index($0, s) == 1 {p = 1}')
-  [ -n "$t" ] || { echo "plugins/claude/README.md: no <!-- store:$1 --> paragraph" >&2; exit 1; }
+  [ -n "$t" ] || { echo "plugins/rismax-claude/README.md: no <!-- store:$1 --> paragraph" >&2; exit 1; }
   printf '%s' "$t"
 }
 de=$(store de)
 en=$(store en)
-url=$(jq -r '.mcpServers.rismax.url' plugins/claude/.mcp.json)
+url=$(jq -r '.mcpServers.RISmax.url' plugins/rismax-claude/.mcp.json)
 
 rm -rf "$out"
 mkdir -p "$out/.codex-plugin" "$out/assets"
-cp -r plugins/claude/skills "$out/"
-cp plugins/claude/.claude-plugin/icon.png "$out/assets/logo.png"
+cp -r plugins/rismax-claude/skills "$out/"
+cp plugins/rismax-claude/.claude-plugin/icon.png "$out/assets/logo.png"
 cp chatgpt/assets/icon.png "$out/assets/"
 
 # the extension with the parts taken from the Claude plugin

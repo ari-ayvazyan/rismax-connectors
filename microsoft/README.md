@@ -8,7 +8,7 @@ ausschließlich bei Microsoft gibt:
 | --- | --- |
 | `m365.json` | App-ID (GUID, bleibt für immer gleich), Kurzname für die Aktion (höchstens 20 Zeichen), Kurzbeschreibung deutsch und englisch (höchstens 80), OAuth-Registrierung |
 | `store.md` | die Store-Texte nur für Microsoft, deutsch und englisch: Zielgruppe, unterstützte Produkte, Voraussetzungen, Einschränkungen, Links; der Build hängt sie an die gemeinsamen Store-Absätze an |
-| `icons.mjs` | erzeugt beim Build `color.png` (192×192) und `outline.png` (32×32, weißes § auf transparent) aus `plugins/claude/.claude-plugin/icon.png` |
+| `icons.mjs` | erzeugt beim Build `color.png` (192×192) und `outline.png` (32×32, weißes § auf transparent) aus `plugins/rismax-claude/.claude-plugin/icon.png` |
 | `rechercheweg.md` | der Rechercheweg mit den Werkzeugen, nur für Copilot; der Build hängt ihn an den Skill an. Er beschreibt, welcher Schritt zu welchem Ergebnis führt, und erteilt keine Befehle |
 
 Das Paket (`dist/microsoft`, gezippt) enthält `manifest.json` (App-Manifest 1.30), `declarativeAgent.json`
@@ -85,7 +85,7 @@ Microsofts Work IQ Dev Tools: `wiqd agent validate --mode package --package-file
   Paket und Partner Center müssen gleich sein, und die Sprachen dort dieselben wie im Manifest. Jede
   Organisation installiert den Agenten danach selbst, die Nutzer melden sich bei rismax.at an.
 
-Neue Versionen: `version` in `plugins/claude/.claude-plugin/plugin.json` erhöhen (gilt für alle Plugins); das Zip des Releases
+Neue Versionen: `version` in `plugins/rismax-claude/.claude-plugin/plugin.json` erhöhen (gilt für alle Plugins); das Zip des Releases
 neu hochladen. Werkzeuge und Datenbestand ändern sich ohne neues Paket, weil Copilot die Werkzeuge zur Laufzeit vom
 Server liest.
 
