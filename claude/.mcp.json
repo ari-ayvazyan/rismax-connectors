@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "rismax": {
-      "type": "http",
-      "url": "https://rismax.at/mcp"
-    }
-  }
-}

@@ -7,7 +7,6 @@
 # plugins/rismax-claude/ is the one source of everything the plugins share; build-chatgpt.sh and build-microsoft.sh build the
 # others from it plus store.json, so they cannot drift apart. The Microsoft zip is attached only once
 # microsoft/m365.json has its OAuth reference id. All sign in with OAuth at https://rismax.at/mcp, without a key.
-# claude/ is the frozen folder of the old directory listing: never change it, delete it once that listing is delisted.
 # This repository is shared with Anthropic and OpenAI for review: no key, password or token may ever be committed.
 name: Plugins
 

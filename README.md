@@ -20,7 +20,6 @@ Agent für Microsoft 365 Copilot werden daraus gebaut, damit keines mit veraltet
 | [`plugins/rismax-claude/`](plugins/rismax-claude) | das Claude-Plugin und die Quelle für alle: Name, Version, Beschreibung, Autor, Keywords (`.claude-plugin/plugin.json`), MCP-Server (`.mcp.json`), Skills, Logo (`.claude-plugin/icon.png`); in `README.md` die Store-Texte (Absätze `<!-- store:de -->` und `<!-- store:en -->`, Leerzeile = neuer Absatz) |
 | [`store.json`](store.json) | Titel und Links nur für ChatGPT und Microsoft; das Claude-Plugin lässt sie weg |
 | [`check-claude.sh`](check-claude.sh) | prüft die Regeln des Verzeichnisses von Anthropic und erklärt sie |
-| [`claude/`](claude) | eingefrorener Ordner des alten Eintrags im Verzeichnis: nicht ändern; löschen, sobald der Eintrag deaktiviert ist |
 | [`chatgpt/`](chatgpt) | nur, was es ausschließlich bei ChatGPT gibt: `openai.json` (Kurzbeschreibung, Fähigkeiten, Beispiel-Prompts, Kategorie, Farbe, Testfälle für die Prüfung, Release Notes, deutscher Untertitel) und `assets/icon.png` |
 | [`build-chatgpt.sh`](build-chatgpt.sh) | baut aus beiden das ChatGPT/Codex-Plugin nach `dist/chatgpt` |
 | [`microsoft/`](microsoft) | nur, was es ausschließlich bei Microsoft gibt: `m365.json` (App-ID, Kurzname, Kurzbeschreibungen, OAuth-Registrierung), `store.md` (Store-Texte nur für Microsoft), `rechercheweg.md` (Rechercheweg für Copilot) und `icons.mjs` (die zwei App-Icons aus dem Logo); Einrichtung, Test und Veröffentlichung in [`microsoft/README.md`](microsoft/README.md) |
