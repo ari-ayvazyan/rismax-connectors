@@ -35,7 +35,7 @@ E-Mail-Adresse auf rismax.at bestätigen, kostenlos. Danach einfach eine Rechtsf
 - Was steht in § 1096 ABGB?
 - Wie lautete § 21 Abs. 7 BFA-VG am 1. Mai 2019?
 - Welche Folgejudikatur zitiert RS0078341?
-- Was sagen die Erläuterungen des Gesetzgebers zu § 1096 ABGB?
+- Was sagen die Erläuterungen des Gesetzgebers zu § 9 VGG?
 
 Der Skill `rismax-recherche` beschreibt das Vorgehen einer Rechtsrecherche und warum es hilft, die Zitiergrundsätze
 und eine Gliederung für das Ergebnis. Mit `rismax-feedback` geht eine Rückmeldung an RISmax: ein Fehler, eine Frage,
