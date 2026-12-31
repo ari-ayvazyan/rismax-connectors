@@ -8,7 +8,7 @@
 # sent to. Needs bash, jq and grep.
 set -euo pipefail
 cd "$(dirname "$0")"
-p=plugins/rismax
+p=plugins/claude
 m=$p/.claude-plugin/plugin.json
 fail=0
 err() { echo "${GITHUB_ACTIONS:+::error::}$1" >&2; fail=1; }

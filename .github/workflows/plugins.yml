@@ -1,10 +1,10 @@
 # Checks all plugins on every push and pull request. A push to main (or a manual run) also publishes them as artifacts
 # (`rismax-claude-<version>`, `rismax-chatgpt-<version>`, `rismax-microsoft-<version>`); each download is the plugin
 # zip itself (files at its root). The build needs no secrets.
-# Releases: a push to main whose version (plugins/rismax/.claude-plugin/plugin.json, one version for all plugins) has
+# Releases: a push to main whose version (plugins/claude/.claude-plugin/plugin.json, one version for all plugins) has
 # no release yet creates `v<version>` with the ChatGPT and Microsoft zips. The Claude plugin goes to Anthropic's
 # directory only through the workflow "Claude release" (claude-release.yml), started by hand.
-# plugins/rismax/ is the one source of everything the plugins share; build-chatgpt.sh and build-microsoft.sh build the
+# plugins/claude/ is the one source of everything the plugins share; build-chatgpt.sh and build-microsoft.sh build the
 # others from it plus store.json, so they cannot drift apart. The Microsoft zip is attached only once
 # microsoft/m365.json has its OAuth reference id. All sign in with OAuth at https://rismax.at/mcp, without a key.
 # claude/ is the frozen folder of the old directory listing: never change it, delete it once that listing is delisted.
@@ -32,16 +32,16 @@ jobs:
       - name: Claude plugin
         id: v
         run: |
-          for f in .claude-plugin/marketplace.json plugins/rismax/.claude-plugin/plugin.json plugins/rismax/.mcp.json store.json chatgpt/openai.json; do jq empty "$f"; done
-          test "$(jq -r .mcpServers.rismax.url plugins/rismax/.mcp.json)" = "https://rismax.at/mcp" \
-            || { echo "::error::plugins/rismax/.mcp.json: server URL must be https://rismax.at/mcp (OAuth sign-in, no key)"; exit 1; }
-          test "$(jq -r .name plugins/rismax/.claude-plugin/plugin.json)" = "$(jq -r '.plugins[0].name' .claude-plugin/marketplace.json)" \
+          for f in .claude-plugin/marketplace.json plugins/claude/.claude-plugin/plugin.json plugins/claude/.mcp.json store.json chatgpt/openai.json; do jq empty "$f"; done
+          test "$(jq -r .mcpServers.rismax.url plugins/claude/.mcp.json)" = "https://rismax.at/mcp" \
+            || { echo "::error::plugins/claude/.mcp.json: server URL must be https://rismax.at/mcp (OAuth sign-in, no key)"; exit 1; }
+          test "$(jq -r .name plugins/claude/.claude-plugin/plugin.json)" = "$(jq -r '.plugins[0].name' .claude-plugin/marketplace.json)" \
             || { echo "::error::plugin name differs between plugin.json and marketplace.json"; exit 1; }
           for f in .claude-plugin/icon.png skills/rismax-recherche/SKILL.md README.md; do
-            test -f "plugins/rismax/$f" || { echo "::error::missing plugins/rismax/$f"; exit 1; }
+            test -f "plugins/claude/$f" || { echo "::error::missing plugins/claude/$f"; exit 1; }
           done
-          v=$(jq -r .version plugins/rismax/.claude-plugin/plugin.json)
-          test "$v" != null || { echo "::error::plugins/rismax/.claude-plugin/plugin.json: version missing"; exit 1; }
+          v=$(jq -r .version plugins/claude/.claude-plugin/plugin.json)
+          test "$v" != null || { echo "::error::plugins/claude/.claude-plugin/plugin.json: version missing"; exit 1; }
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Claude plugin (rules of Anthropic's directory)
         run: bash check-claude.sh
@@ -56,7 +56,7 @@ jobs:
           jq -e "[$i.websiteURL, $i.supportURL, $i.privacyPolicyURL, $i.termsOfServiceURL] | all(startswith(\"https://\"))" plugin.json >/dev/null \
             || { echo "::error::websiteURL, supportURL, privacyPolicyURL, termsOfServiceURL: HTTPS required"; exit 1; }
           jq -e "[$i.longDescription, .extensions[\"com.openai\"].publication.translations[\"en-US\"].description] | all(length > 100)" plugin.json >/dev/null \
-            || { echo "::error::store texts missing (plugins/rismax/README.md <!-- store:de --> / <!-- store:en -->)"; exit 1; }
+            || { echo "::error::store texts missing (plugins/claude/README.md <!-- store:de --> / <!-- store:en -->)"; exit 1; }
           t='.extensions["com.openai"].review.test_cases'
           jq -e "($t.positive | length) == 5 and ($t.negative | length) == 3" plugin.json >/dev/null \
             || { echo "::error::review needs exactly 5 positive and 3 negative test cases"; exit 1; }
@@ -79,7 +79,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: rismax-claude-${{ steps.v.outputs.version }}
-          path: plugins/rismax/
+          path: plugins/claude/
           include-hidden-files: true
           if-no-files-found: error
       - if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
@@ -96,7 +96,7 @@ jobs:
           V: ${{ steps.v.outputs.version }}
         run: |
           if gh release view "v$V" >/dev/null 2>&1; then
-            echo "release v$V exists: nothing to do (raise version in plugins/rismax/.claude-plugin/plugin.json for a new one)"
+            echo "release v$V exists: nothing to do (raise version in plugins/claude/.claude-plugin/plugin.json for a new one)"
             exit 0
           fi
           (cd dist/chatgpt && zip -X -q -r "../../rismax-chatgpt-$V.zip" .)
