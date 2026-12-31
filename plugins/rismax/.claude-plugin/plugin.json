@@ -1,0 +1,27 @@
+{
+  "name": "rismax",
+  "displayName": "RISmax - Österr. Rechte",
+  "version": "2.0.0",
+  "description": "Österreichisches Recht und EU-Recht mit Quellen: Gesetze in jeder Fassung, Erläuterungen des Gesetzgebers, Entscheidungen und Rechtssätze (VfGH, VwGH, OGH, BVwG, LVwG), EuGH, Erlässe, Zitiernetz.",
+  "author": {
+    "name": "Ari Michael Ayvazyan",
+    "email": "ari@itdo.at"
+  },
+  "license": "MIT",
+  "keywords": [
+    "recht",
+    "österreich",
+    "ris",
+    "judikatur",
+    "gesetze",
+    "kommentare",
+    "erläuterungen",
+    "gesetzesmaterialien",
+    "erlässe",
+    "eu-recht",
+    "legal",
+    "austria"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://rismax.at/datenschutz"
+}

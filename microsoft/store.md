@@ -1,6 +1,6 @@
 # Store-Texte nur für Microsoft
 
-`build-microsoft.sh` hängt sie an die gemeinsamen Absätze `store:de` / `store:en` aus `claude/README.md` an. Das
+`build-microsoft.sh` hängt sie an die gemeinsamen Absätze `store:de` / `store:en` aus `plugins/rismax/README.md` an. Das
 Ergebnis steht im Manifest (`description.full`), in `en.json` und als HTML für Partner Center in
 `dist/microsoft-store/`. Microsoft verlangt überall denselben Text, mit Zielgruppe, unterstützten Microsoft-Produkten,
 Voraussetzungen, Einschränkungen und Links. Jede Zeile ist ein Absatz oder ein Listenpunkt (`- `).

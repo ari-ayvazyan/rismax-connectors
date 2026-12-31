@@ -1,7 +1,7 @@
 # RISmax Connectors
 
 Plugins, die KI-Assistenten mit [RISmax](https://rismax.at) verbinden. Was RISmax kann und welche Daten das Plugin
-sendet, steht in [`claude/README.md`](claude/README.md).
+sendet, steht in [`plugins/rismax/README.md`](plugins/rismax/README.md).
 
 ## Installation in Claude Code
 
@@ -12,28 +12,39 @@ sendet, steht in [`claude/README.md`](claude/README.md).
 
 ## Aufbau
 
-Jeder gemeinsame Text und jede gemeinsame Datei steht nur einmal im Repo, in `claude/`. Das ChatGPT-Plugin und der
+Jeder gemeinsame Text und jede gemeinsame Datei steht nur einmal im Repo, in `plugins/rismax/`. Das ChatGPT-Plugin und der
 Agent für Microsoft 365 Copilot werden daraus gebaut, damit keines mit veraltetem Inhalt ausgeliefert wird.
 
 | Pfad | Inhalt |
 | --- | --- |
-| [`claude/`](claude) | das Claude-Code-Plugin und die Quelle für alle: Name, Version, Beschreibung, Autor, Links, Keywords (`.claude-plugin/plugin.json`), MCP-Server (`.mcp.json`), Skill, Logo (`.claude-plugin/icon.png`); in `README.md` die Store-Texte (Absätze `<!-- store:de -->` und `<!-- store:en -->`) |
+| [`plugins/rismax/`](plugins/rismax) | das Claude-Plugin und die Quelle für alle: Name, Version, Beschreibung, Autor, Keywords (`.claude-plugin/plugin.json`), MCP-Server (`.mcp.json`), Skills, Logo (`.claude-plugin/icon.png`); in `README.md` die Store-Texte (Absätze `<!-- store:de -->` und `<!-- store:en -->`, Leerzeile = neuer Absatz) |
+| [`store.json`](store.json) | Titel und Links nur für ChatGPT und Microsoft; das Claude-Plugin lässt sie weg |
+| [`check-claude.sh`](check-claude.sh) | prüft die Regeln des Verzeichnisses von Anthropic und erklärt sie |
+| [`claude/`](claude) | eingefrorener Ordner des alten Eintrags im Verzeichnis: nicht ändern; löschen, sobald der Eintrag deaktiviert ist |
 | [`chatgpt/`](chatgpt) | nur, was es ausschließlich bei ChatGPT gibt: `openai.json` (Kurzbeschreibung, Fähigkeiten, Beispiel-Prompts, Kategorie, Farbe, Testfälle für die Prüfung, Release Notes, deutscher Untertitel) und `assets/icon.png` |
 | [`build-chatgpt.sh`](build-chatgpt.sh) | baut aus beiden das ChatGPT/Codex-Plugin nach `dist/chatgpt` |
 | [`microsoft/`](microsoft) | nur, was es ausschließlich bei Microsoft gibt: `m365.json` (App-ID, Kurzname, Kurzbeschreibungen, OAuth-Registrierung), `store.md` (Store-Texte nur für Microsoft), `rechercheweg.md` (Rechercheweg für Copilot) und `icons.mjs` (die zwei App-Icons aus dem Logo); Einrichtung, Test und Veröffentlichung in [`microsoft/README.md`](microsoft/README.md) |
 | [`build-microsoft.sh`](build-microsoft.sh) | baut den Agenten für Microsoft 365 Copilot (App-Manifest, deklarativer Agent, MCP-Aktion, Icons) nach `dist/microsoft`; Anweisungen = der Skill + `microsoft/rechercheweg.md`, Gesprächseinstiege und Farbe aus `chatgpt/openai.json` |
-| [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | Claude-Code-Marketplace mit dem Plugin aus `claude/` |
+| [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | Claude-Code-Marketplace mit dem Plugin aus `plugins/rismax/` |
 
-Eine neue Version: `version` in `claude/.claude-plugin/plugin.json` erhöhen (gilt für alle Plugins), bei ChatGPT
-die `release_notes` in `chatgpt/openai.json` anpassen, auf `main` pushen. Der Workflow legt dann das Release
-`v<version>` mit den Zips an (Microsoft erst mit OAuth-Registrierung; einmal je Version; Pushes ohne neue Version erzeugen kein Release).
+## Neue Version
+
+1. `version` in `plugins/rismax/.claude-plugin/plugin.json` erhöhen (gilt für alle Plugins), bei ChatGPT die
+   `release_notes` in `chatgpt/openai.json` anpassen, auf `main` pushen. Der Workflow `Plugins` legt das Release
+   `v<version>` mit den Zips für ChatGPT und Microsoft an (Microsoft erst mit OAuth-Registrierung; einmal je Version).
+2. Claude: den Workflow `Claude release` auf `main` von Hand starten. Er prüft das Plugin, legt `claude-v<version>` an
+   und verschiebt den Tag `claude-release` auf diesen Commit.
+
+Das Verzeichnis von Anthropic folgt dem Tag `claude-release`, nicht `main`: ein Push allein erreicht es nicht. Name, Titel
+und Autor müssen bleiben, wie sie im Eintrag stehen; Webadressen (außer dem Datenschutz-Link), Codeblöcke und Befehle
+gehören nicht in das Claude-Plugin, sonst lehnt das Verzeichnis jede spätere Textänderung ab. Solange ein Appeal zu
+diesem Eintrag offen ist, keine neue Version veröffentlichen.
 
 ## Build
 
 Jeder Push auf `main` prüft und baut alle Plugins (Workflow `Plugins`, ohne Secrets). Im Lauf liegen die
 Artefakte `rismax-claude-<version>`, `rismax-chatgpt-<version>` und `rismax-microsoft-<version>`; jeder Download ist das Plugin-Zip mit den
-Dateien im Wurzelverzeichnis. Das ChatGPT-Zip ins OpenAI-Plugin-Dashboard hochladen; das Claude-Plugin liest das
-Plugin-Verzeichnis von Anthropic direkt aus `claude/` auf `main`. Pushes auf andere Branches und Pull Requests werden
+Dateien im Wurzelverzeichnis. Das ChatGPT-Zip ins OpenAI-Plugin-Dashboard hochladen. Pushes auf andere Branches und Pull Requests werden
 nur geprüft.
 
 Lokal (bash, jq; für Microsoft auch node):
@@ -42,7 +53,8 @@ Lokal (bash, jq; für Microsoft auch node):
 bash build-chatgpt.sh
 cd dist/chatgpt && zip -X -r ../rismax-chatgpt.zip .
 bash build-microsoft.sh
-claude plugin validate ./claude
+bash check-claude.sh
+claude plugin validate ./plugins/rismax
 ```
 
 Plugin-Dateien unter MIT-Lizenz (`LICENSE`); die Nutzung des Dienstes richtet sich nach den

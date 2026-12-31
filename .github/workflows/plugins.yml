@@ -1,15 +1,13 @@
-# Checks both plugins on every push and pull request. A push to main (or a manual run: Actions -> Plugins -> Run
-# workflow) also publishes both as artifacts: `rismax-claude-<version>` (the Claude Code plugin folder) and
-# `rismax-chatgpt-<version>` (upload to the OpenAI plugin dashboard). GitHub serves an artifact as a zip, so each
-# download is the plugin zip itself (files at its root). The build needs no secrets.
-# Releases: a push to main whose version (claude/.claude-plugin/plugin.json, one version for both plugins) has no
-# release yet creates the release `v<version>` on that commit, with both zips attached and the commits since the
-# previous release as notes. So a new release = raise `version` and push; pushes without a new version change no
-# release. Uses the workflow's own GITHUB_TOKEN (contents: write), no stored secret.
-# claude/ is the one source of everything the plugins share; the ChatGPT plugin is built from it plus chatgpt/
-# (build-chatgpt.sh) and the Microsoft 365 Copilot agent from it plus microsoft/ (build-microsoft.sh), so they cannot
-# drift apart. The Microsoft zip is attached to a release only once microsoft/m365.json has its OAuth reference id. Both sign in with OAuth (rismax src/api/oauth.rs): the MCP URL is
-# https://rismax.at/mcp without a key.
+# Checks all plugins on every push and pull request. A push to main (or a manual run) also publishes them as artifacts
+# (`rismax-claude-<version>`, `rismax-chatgpt-<version>`, `rismax-microsoft-<version>`); each download is the plugin
+# zip itself (files at its root). The build needs no secrets.
+# Releases: a push to main whose version (plugins/rismax/.claude-plugin/plugin.json, one version for all plugins) has
+# no release yet creates `v<version>` with the ChatGPT and Microsoft zips. The Claude plugin goes to Anthropic's
+# directory only through the workflow "Claude release" (claude-release.yml), started by hand.
+# plugins/rismax/ is the one source of everything the plugins share; build-chatgpt.sh and build-microsoft.sh build the
+# others from it plus store.json, so they cannot drift apart. The Microsoft zip is attached only once
+# microsoft/m365.json has its OAuth reference id. All sign in with OAuth at https://rismax.at/mcp, without a key.
+# claude/ is the frozen folder of the old directory listing: never change it, delete it once that listing is delisted.
 # This repository is shared with Anthropic and OpenAI for review: no key, password or token may ever be committed.
 name: Plugins
 
@@ -34,17 +32,19 @@ jobs:
       - name: Claude plugin
         id: v
         run: |
-          for f in .claude-plugin/marketplace.json claude/.claude-plugin/plugin.json claude/.mcp.json chatgpt/openai.json; do jq empty "$f"; done
-          test "$(jq -r .mcpServers.rismax.url claude/.mcp.json)" = "https://rismax.at/mcp" \
-            || { echo "::error::claude/.mcp.json: server URL must be https://rismax.at/mcp (OAuth sign-in, no key)"; exit 1; }
-          test "$(jq -r .name claude/.claude-plugin/plugin.json)" = "$(jq -r '.plugins[0].name' .claude-plugin/marketplace.json)" \
+          for f in .claude-plugin/marketplace.json plugins/rismax/.claude-plugin/plugin.json plugins/rismax/.mcp.json store.json chatgpt/openai.json; do jq empty "$f"; done
+          test "$(jq -r .mcpServers.rismax.url plugins/rismax/.mcp.json)" = "https://rismax.at/mcp" \
+            || { echo "::error::plugins/rismax/.mcp.json: server URL must be https://rismax.at/mcp (OAuth sign-in, no key)"; exit 1; }
+          test "$(jq -r .name plugins/rismax/.claude-plugin/plugin.json)" = "$(jq -r '.plugins[0].name' .claude-plugin/marketplace.json)" \
             || { echo "::error::plugin name differs between plugin.json and marketplace.json"; exit 1; }
           for f in .claude-plugin/icon.png skills/rismax-recherche/SKILL.md README.md; do
-            test -f "claude/$f" || { echo "::error::missing claude/$f"; exit 1; }
+            test -f "plugins/rismax/$f" || { echo "::error::missing plugins/rismax/$f"; exit 1; }
           done
-          v=$(jq -r .version claude/.claude-plugin/plugin.json)
-          test "$v" != null || { echo "::error::claude/.claude-plugin/plugin.json: version missing"; exit 1; }
+          v=$(jq -r .version plugins/rismax/.claude-plugin/plugin.json)
+          test "$v" != null || { echo "::error::plugins/rismax/.claude-plugin/plugin.json: version missing"; exit 1; }
           echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Claude plugin (rules of Anthropic's directory)
+        run: bash check-claude.sh
       - name: Build the ChatGPT plugin
         run: bash build-chatgpt.sh dist/chatgpt
       - name: ChatGPT plugin (OpenAI's submission limits)
@@ -56,7 +56,7 @@ jobs:
           jq -e "[$i.websiteURL, $i.supportURL, $i.privacyPolicyURL, $i.termsOfServiceURL] | all(startswith(\"https://\"))" plugin.json >/dev/null \
             || { echo "::error::websiteURL, supportURL, privacyPolicyURL, termsOfServiceURL: HTTPS required"; exit 1; }
           jq -e "[$i.longDescription, .extensions[\"com.openai\"].publication.translations[\"en-US\"].description] | all(length > 100)" plugin.json >/dev/null \
-            || { echo "::error::store texts missing (claude/README.md <!-- store:de --> / <!-- store:en -->)"; exit 1; }
+            || { echo "::error::store texts missing (plugins/rismax/README.md <!-- store:de --> / <!-- store:en -->)"; exit 1; }
           t='.extensions["com.openai"].review.test_cases'
           jq -e "($t.positive | length) == 5 and ($t.negative | length) == 3" plugin.json >/dev/null \
             || { echo "::error::review needs exactly 5 positive and 3 negative test cases"; exit 1; }
@@ -79,7 +79,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: rismax-claude-${{ steps.v.outputs.version }}
-          path: claude/
+          path: plugins/rismax/
           include-hidden-files: true
           if-no-files-found: error
       - if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
@@ -96,12 +96,11 @@ jobs:
           V: ${{ steps.v.outputs.version }}
         run: |
           if gh release view "v$V" >/dev/null 2>&1; then
-            echo "release v$V exists: nothing to do (raise version in claude/.claude-plugin/plugin.json for a new one)"
+            echo "release v$V exists: nothing to do (raise version in plugins/rismax/.claude-plugin/plugin.json for a new one)"
             exit 0
           fi
-          (cd claude && zip -X -q -r "../rismax-claude-$V.zip" .)
           (cd dist/chatgpt && zip -X -q -r "../../rismax-chatgpt-$V.zip" .)
-          files=("rismax-claude-$V.zip" "rismax-chatgpt-$V.zip")
+          files=("rismax-chatgpt-$V.zip")
           ms="- Microsoft 365 Copilot: noch kein Paket, die OAuth-Registrierung fehlt (microsoft/README.md)"
           if [ -n "$(jq -r .oauth.referenceId microsoft/m365.json)" ]; then
             (cd dist/microsoft && zip -X -q -r "../../rismax-microsoft-$V.zip" .)
@@ -109,8 +108,7 @@ jobs:
             ms="- \`rismax-microsoft-$V.zip\`: der Agent für Microsoft 365 Copilot (App hochladen oder Partner Center)"
           fi
           printf '%s\n' \
-            "RISmax für Claude Code, ChatGPT/Codex und Microsoft 365 Copilot, Version $V." "" \
-            "- \`rismax-claude-$V.zip\`: der Plugin-Ordner \`claude/\` (das Plugin-Verzeichnis von Anthropic liest ihn direkt von \`main\`)" \
+            "RISmax für ChatGPT/Codex und Microsoft 365 Copilot, Version $V." "" \
             "- \`rismax-chatgpt-$V.zip\`: das ChatGPT/Codex-Plugin für das OpenAI-Plugin-Dashboard" "$ms" "" \
             "Alle verbinden \`https://rismax.at/mcp\` mit OAuth-Anmeldung, ohne Schlüssel." > notes.md
           gh release create "v$V" --target "$GITHUB_SHA" --title "RISmax Plugins $V" --notes-file notes.md \

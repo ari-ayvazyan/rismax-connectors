@@ -1,4 +1,4 @@
-// Builds the two Microsoft 365 app icons from the one plugin logo (claude/.claude-plugin/icon.png), so no second
+// Builds the two Microsoft 365 app icons from the one plugin logo (plugins/rismax/.claude-plugin/icon.png), so no second
 // image lives in this repo: color = the logo at 192x192; outline = its light glyph (the §) in white on a transparent
 // background at 32x32, as the app manifest asks for. Node only (zlib), no packages.
 // Usage: node microsoft/icons.mjs <logo.png> <out dir>

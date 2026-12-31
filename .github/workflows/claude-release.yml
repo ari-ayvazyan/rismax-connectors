@@ -1,0 +1,49 @@
+# Publishes the Claude plugin (plugins/rismax) to Anthropic's directory. Started by hand: Actions -> Claude release ->
+# Run workflow, on main. The directory follows the tag `claude-release`, not main, so a push alone never reaches it.
+# Per run: checks, the permanent tag and release `claude-v<version>` with the zip, then `claude-release` moves to the
+# same commit. A version is released once; raise it in plugins/rismax/.claude-plugin/plugin.json for the next one.
+# While an appeal is open, release nothing: a new version can close it. Uses the workflow's own token, no secret.
+name: Claude release
+
+on:
+  workflow_dispatch:
+
+concurrency: claude-release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Rules of the directory
+        run: bash check-claude.sh
+      - name: Claude Code's own validation
+        run: npx -y @anthropic-ai/claude-code plugin validate ./plugins/rismax
+      - name: Release and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(jq -r .version plugins/rismax/.claude-plugin/plugin.json)
+          if gh release view "claude-v$v" >/dev/null 2>&1; then
+            # a run that stopped before the tag moved may go on, but only with the same commit
+            test "$(git rev-parse "claude-v$v^{commit}")" = "$GITHUB_SHA" \
+              || { echo "::error::version $v is already released: raise version in plugins/rismax/.claude-plugin/plugin.json"; exit 1; }
+          else
+            last=$(git tag -l 'claude-v*' --sort=-v:refname | head -n 1)
+            if [ -n "$last" ] && [ "$(printf '%s\n' "${last#claude-v}" "$v" | sort -V | tail -n 1)" != "$v" ]; then
+              echo "::error::version $v is lower than the released ${last#claude-v}"; exit 1
+            fi
+            (cd plugins/rismax && zip -X -q -r "../../rismax-claude-$v.zip" .)
+            { echo "RISmax für Claude, Version $v."; echo
+              if [ -n "$last" ]; then git log --format='- %s' "$last..HEAD" -- plugins/rismax; fi; } > notes.md
+            gh release create "claude-v$v" --target "$GITHUB_SHA" --title "RISmax für Claude $v" --notes-file notes.md \
+              --latest=false "rismax-claude-$v.zip"
+          fi
+          git tag -f claude-release "$GITHUB_SHA"
+          git push -f origin refs/tags/claude-release
+          echo "claude-release -> $GITHUB_SHA ($v)" >> "$GITHUB_STEP_SUMMARY"

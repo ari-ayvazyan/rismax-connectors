@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Builds the Microsoft 365 Copilot app package: a declarative agent whose action is the RISmax MCP server. Every text
 # and file it shares with the other plugins is read from where it already lives:
-#   claude/.claude-plugin/plugin.json   name, version, description, author, links; icon.png -> both app icons
-#   claude/.mcp.json                    the MCP server URL
-#   claude/skills/rismax-recherche      the agent's instructions (the skill without its front matter), followed by
+#   plugins/rismax/.claude-plugin/plugin.json   name, version, description, author; icon.png -> both app icons
+#   store.json                          title and links that the Claude plugin leaves out
+#   plugins/rismax/.mcp.json                    the MCP server URL
+#   plugins/rismax/skills/rismax-recherche      the agent's instructions (the skill without its front matter), followed by
 #   microsoft/rechercheweg.md           the research path with the tools, for Copilot only: described, not ordered
-#   claude/README.md                    the start of the full description (<!-- store:de --> / <!-- store:en --> paragraphs)
+#   plugins/rismax/README.md                    the start of the full description (<!-- store:de --> / <!-- store:en --> paragraphs)
 #   microsoft/store.md                  the rest of it, for Microsoft only: audience, products, limitations, links
 #   chatgpt/openai.json                 the conversation starters (interface.defaultPrompt) and the accent colour
 #   microsoft/m365.json                 only what Microsoft alone has: app id, short name, short descriptions,
@@ -17,13 +18,16 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 out=${1:-dist/microsoft}
-c=claude/.claude-plugin/plugin.json
+# the shared manifest: the Claude plugin's plus store.json (title and links the Claude plugin leaves out)
+c=$(mktemp)
+trap 'rm -f "$c"' EXIT
+jq -s '.[0] * .[1]' plugins/rismax/.claude-plugin/plugin.json store.json > "$c"
 o=chatgpt/openai.json
 m=microsoft/m365.json
 
-# a store paragraph of claude/README.md (same as build-chatgpt.sh)
+# a store paragraph of plugins/rismax/README.md (same as build-chatgpt.sh)
 store() {
-  tr -d '\r' < claude/README.md | awk -v s="<!-- store:$1" -v e="<!-- /store:$1 -->" \
+  tr -d '\r' < plugins/rismax/README.md | awk -v s="<!-- store:$1" -v e="<!-- /store:$1 -->" \
     'index($0, e) == 1 {p = 0} p && $0 == "" {sep = "\n\n"; next} p {printf "%s%s", sep, $0; sep = " "} index($0, s) == 1 {p = 1}'
 }
 # the paragraphs for Microsoft only: lines stay as they are
@@ -31,15 +35,15 @@ extra() {
   tr -d '\r' < microsoft/store.md | awk -v s="<!-- store:$1 -->" -v e="<!-- /store:$1 -->" '$0 == e {p = 0} p {print} $0 == s {p = 1}'
 }
 for l in de en; do
-  [ -n "$(store $l)" ] || { echo "claude/README.md: no <!-- store:$l --> paragraph" >&2; exit 1; }
+  [ -n "$(store $l)" ] || { echo "plugins/rismax/README.md: no <!-- store:$l --> paragraph" >&2; exit 1; }
   [ -n "$(extra $l)" ] || { echo "microsoft/store.md: no <!-- store:$l --> paragraph" >&2; exit 1; }
 done
 de=$(store de)$'\n\n'$(extra de)
 en=$(store en)$'\n\n'$(extra en)
 # the skill without its front matter
-instructions=$(tr -d '\r' < claude/skills/rismax-recherche/SKILL.md | awk 'NR == 1 && /^---$/ {f = 1; next} f && /^---$/ {f = 0; next} !f')
+instructions=$(tr -d '\r' < plugins/rismax/skills/rismax-recherche/SKILL.md | awk 'NR == 1 && /^---$/ {f = 1; next} f && /^---$/ {f = 0; next} !f')
 instructions+=$'\n\n'$(tr -d '\r' < microsoft/rechercheweg.md)
-url=$(jq -r '.mcpServers.rismax.url' claude/.mcp.json)
+url=$(jq -r '.mcpServers.rismax.url' plugins/rismax/.mcp.json)
 ref=$(jq -r '.oauth.referenceId' "$m")
 if [ -z "$ref" ]; then
   echo "warning: microsoft/m365.json oauth.referenceId is empty: the package builds, but the action cannot sign in" >&2
@@ -48,7 +52,7 @@ fi
 
 rm -rf "$out" "$out-store"
 mkdir -p "$out" "$out-store"
-node microsoft/icons.mjs claude/.claude-plugin/icon.png "$out"
+node microsoft/icons.mjs plugins/rismax/.claude-plugin/icon.png "$out"
 
 # plugin manifest v2.4: the MCP server as the agent's action, tools discovered at run time (functions [] and "*")
 jq -n --slurpfile c "$c" --slurpfile m "$m" --arg url "$url" --arg ref "$ref" '
